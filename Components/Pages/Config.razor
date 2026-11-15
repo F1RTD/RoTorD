@@ -1,0 +1,272 @@
+﻿@page "/config"
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+@using Microsoft.AspNetCore.Hosting
+@inject IWebHostEnvironment Env
+
+<PageTitle>Config</PageTitle>
+
+<style>
+    body {
+        background-color: @backgroud_color;
+        cursor: @(showMouseCursor ? "default" : "none");
+    }
+
+        body * {
+            cursor: @(showMouseCursor ? "default" : "none") !important;
+        }
+
+    .custom-border {
+        border: 3px solid;
+        border-color: grey;
+        border-radius: 15px;
+    }
+</style>
+
+
+
+<div class="container-fluid mt-2">
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-center">
+                <div class="d-flex align-items-center gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="fw-bold">Configuration</div>                       
+                    </div>
+                    <div class="ms-auto">
+                        <button class="btn btn-danger" onclick="window.location.href='/map'">Fermer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">Thème sombre</div>
+                        <small>Utiliser le thème sombre.</small>
+                    </div>
+                    <div class="btn-group ms-auto">
+                        <button class="btn @(!sombre ? "btn-danger" : "btn-outline-secondary")" @onclick="ToggleThemeSombre">OFF</button>
+                        <button class="btn @(sombre ? "btn-success" : "btn-outline-secondary")" @onclick="ToggleThemeSombre">ON</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">Clavier virtuel</div>
+                        <small>Utiliser le clavier virtuel.</small>
+                    </div>
+                    <div class="btn-group ms-auto">
+                        <button class="btn @(!useVirtualKeyboard ? "btn-danger" : "btn-outline-secondary")"@onclick="ToggleVirtaulKeyboard">OFF</button>
+                        <button class="btn @(useVirtualKeyboard ? "btn-success" : "btn-outline-secondary")"@onclick="ToggleVirtaulKeyboard">ON</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+   </div>
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">Afficher le curseur de souris</div>
+                        <small>Masquer le curseur de souris.</small>
+                    </div>
+                    <div class="btn-group ms-auto">
+                        <button class="btn @(!showMouseCursor ? "btn-danger" : "btn-outline-secondary")" @onclick="ToggleShowMouseCursor">OFF</button>
+                        <button class="btn @(showMouseCursor ? "btn-success" : "btn-outline-secondary")" @onclick="ToggleShowMouseCursor">ON</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-center">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">Vitesse Rotor</div>
+                        <small>Indique si le rotor prend en charge la gestion de la vitesse de rotation.</small>
+                    </div>
+                    <div class="btn-group ms-auto">
+                        <button class="btn @(!rotorSpeed ? "btn-danger" : "btn-outline-secondary")" @onclick="ToggleRotorSpeed">OFF</button>
+                        <button class="btn @(rotorSpeed ? "btn-success" : "btn-outline-secondary")" @onclick="ToggleRotorSpeed">ON</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto" style="display:@(rotorSpeed ? "block" : "none")">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="fw-bold">Accélération</div>
+                        <small>Gestion automatique de accélération et décélération du rotor.</small>
+                    </div>
+                    <div class="btn-group ms-auto">
+                        <button class="btn @(!rotorAcceleration ? "btn-danger" : "btn-outline-secondary")" @onclick="ToggleRotorAcceleration">OFF</button>
+                        <button class="btn @(rotorAcceleration ? "btn-success" : "btn-outline-secondary")" @onclick="ToggleRotorAcceleration">ON</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">QRA Locator</div>
+                        <small>Utilisé pour le calcul d'un azimut depuis un locator.</small>
+                    </div>
+                    <div class="ms-auto">
+                        <input type="text" class="form-control bg-info" style="width:120px;" @bind="locator" @bind:after="SaveConfig" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="fw-bold">Compte QRZ.com</div>
+                        <small>Compte QRZ.com avec option <i>XML Callbook Service</i>. Permet la remontée d'informations et le calcul de l'azimut à partir d'un indicatif.</small>
+                    </div>
+                    <div class="ms-auto">
+                        <small class="fw-bold">Utilisateur</small>
+                        <input type="text" class="form-control bg-info" style="width:120px;" @bind="qrzUser" @bind:after="SaveConfig" />
+                        <small class="fw-bold">Mot de passe</small>
+                        <input type="password" class="form-control bg-info" style="width:120px;" @bind="qrzPassword" @bind:after="SaveConfig" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-center">
+                <div class="d-flex align-items-center gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="fw-bold">Calibrage</div>
+                        <smal>Calibrage du controleur.</smal>
+                    </div>
+                    <div class="ms-auto">
+                        <button class="btn btn-primary" onclick="window.location.href='/calibrage'">Calibrer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+     </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-center">
+                <div class="d-flex align-items-center gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="fw-bold">GS-232b</div>
+                        <small>Paramètres emulateur GS-232b.</small>
+                    </div>
+                    <div class="ms-auto">
+                        <button class="btn btn-primary" onclick="window.location.href='/serialcom'">Emulateur</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+@code {
+    private bool sombre = Data.AppConfig.Sombre;
+    private string backgroud_color = "";
+    private int minRotation = Data.AppConfig.MinRotation;
+    private int maxRotation = Data.AppConfig.MaxRotation;
+    private bool rotorSpeed = Data.AppConfig.RotorSpeed;
+    private bool rotorAcceleration = Data.AppConfig.RotorAcceleration;
+    private bool useVirtualKeyboard = Data.AppConfig.UseVirtualKeyboard;
+    private string locator = Data.AppConfig.Locator;
+    private string qrzUser = Data.AppConfig.QrzUser;
+    private string qrzPassword = Data.AppConfig.QrzPassword;
+    private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
+
+    protected override void OnInitialized()
+    {
+        backgroud_color = sombre ? "#000000" : "#FFFFFF";
+    }
+
+    private void ToggleThemeSombre()
+    {
+        sombre = !sombre;
+        backgroud_color = sombre ? "#000000" : "#FFFFFF";
+        SaveConfig();
+    }
+
+    private void ToggleVirtaulKeyboard()
+    {
+        useVirtualKeyboard = !useVirtualKeyboard;       
+        SaveConfig();
+    }
+
+
+    private void ToggleShowMouseCursor()
+    {
+        showMouseCursor = !showMouseCursor;
+        SaveConfig();
+    }
+
+    private void ToggleRotorSpeed()
+    {
+        rotorSpeed = !rotorSpeed;
+        if (!rotorSpeed)
+        {
+            rotorAcceleration = false;
+        }
+        SaveConfig();
+    }
+
+    private void ToggleRotorAcceleration()
+    {
+        rotorAcceleration = !rotorAcceleration;
+        SaveConfig();
+    }
+
+
+
+    private void SaveConfig() 
+    {             
+        Data.AppConfig.SetUseVirtualKeyboard(useVirtualKeyboard);
+        Data.AppConfig.SetShowMouseCursor(showMouseCursor);
+        Data.AppConfig.SetMinRotation(minRotation);
+        Data.AppConfig.SetMaxRotation(maxRotation);
+        Data.AppConfig.SetRotorSpeed(rotorSpeed);
+        Data.AppConfig.SetRotorAcceleration(rotorAcceleration);
+        Data.AppConfig.SetLocator(locator);
+        Data.AppConfig.SetQrzUser(qrzUser);
+        Data.AppConfig.SetQrzPassword(qrzPassword);
+        Data.AppConfig.SetTheme(sombre);
+        Data.AppConfig.Save();
+    }
+
+}

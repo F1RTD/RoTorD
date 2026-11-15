@@ -1,0 +1,55 @@
+﻿@using Microsoft.JSInterop
+@inject IJSRuntime JS
+
+<div class="modal fade" id="@ModalId" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Title</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @Message
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" @onclick="() => Confirm(false)" data-bs-dismiss="modal">Non</button>
+                <button type="button" class="btn btn-primary" @onclick="() => Confirm(true)" data-bs-dismiss="modal">Oui</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Confirmer";
+    [Parameter] public string Message { get; set; } = "Voulez-vous continuer ?";
+    [Parameter] public string ModalId { get; set; } = "confirmModal";
+
+    //private bool IsVisible;
+    private TaskCompletionSource<bool>? _tcs;
+
+    /// <summary>
+    /// Appeler cette méthode pour afficher la modal et attendre la réponse
+    /// </summary>
+    public async Task<bool> ShowAsync(string title, string message)
+    {
+        Title = title;
+        Message = message;
+        //IsVisible = true;
+        await InvokeAsync(StateHasChanged);
+        
+        _tcs = new TaskCompletionSource<bool>();
+
+        // Affiche la modal via JSInterop
+        await JS.InvokeVoidAsync("eval", $@"
+            var m = new bootstrap.Modal(document.getElementById('{ModalId}'), {{keyboard:true}});
+            m.show();
+        ");
+
+        return await _tcs.Task;
+    }
+
+    private void Confirm(bool result)
+    {
+        _tcs?.TrySetResult(result);
+    }
+}

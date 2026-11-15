@@ -1,0 +1,185 @@
+﻿@page "/serialcom"
+@using System.IO.Ports
+@using Data
+@using RoTorD.Interfaces
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+@inject ISerialService serialService
+<PageTitle>Seial Com</PageTitle>
+
+<style>
+    body {
+        background-color: @backgroud_color;
+        cursor: @(showMouseCursor ? "default" : "none");
+    }
+
+        body * {
+            cursor: @(showMouseCursor ? "default" : "none") !important;
+        }
+
+    .custom-border {
+        border: 3px solid;
+        border-color: grey;
+        border-radius: 15px;
+    }
+</style>
+
+<div class="container-fluid mt-2">
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-center">
+                <div class="d-flex align-items-center gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="fw-bold">Emulateur GS-232b</div>
+                    </div>
+                    <div class="ms-auto">
+                        <button class="btn btn-danger" onclick="window.location.href='/config'">Fermer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">Serial Port</div>
+                        <small>Port serie de l'émulateur GS-232b.</small>
+                    </div>
+                    <div class="ms-auto">
+                        <select class="form-select bg-info" @bind="_serialPortName" @bind:after="SaveConfig" style="width:120px;">
+                            @foreach (var x in _availablePorts)
+                            {
+                                <option value="@x">@x</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">Baudrate</div>
+                        <small>Vitesse par défaut GS-232b : 9600.</small>
+                    </div>
+                    <div class="ms-auto">
+                        <select class="form-select bg-info" @bind="_serialBaudrate" @bind:after="SaveConfig" style="width:120px;">
+                            @foreach (var x in _serialBaudrates)
+                            {
+                                <option value="@x">@x</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">Bits de données</div>
+                        <small>Bits de données par défaut GS-232b : 8.</small>
+                    </div>
+                    <div class="ms-auto">
+                        <select class="form-select bg-info" @bind="_serialDataBit" @bind:after="SaveConfig" style="width:120px;">
+                            @foreach (var x in _serialDataBits)
+                            {
+                                <option value="@x">@x</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">Parité</div>
+                        <small>Parité par défaut GS-232b : 8.</small>
+                    </div>
+                    <div class="ms-auto">
+                        <select class="form-select bg-info" @bind="_serialParity" @bind:after="SaveConfig" style="width:120px;">
+                            <option value="@Parity.None">Aucune</option>
+                            <option value="@Parity.Even">Paire (Even)</option>
+                            <option value="@Parity.Odd">Impaire (Odd)</option>
+                            <option value="@Parity.Mark">Mark</option>
+                            <option value="@Parity.Space">Space</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">Bit de stop</div>
+                        <small>Bit de stop par défaut GS-232b : 1.</small>
+                    </div>
+                    <div class="ms-auto">
+                        <select class="form-select bg-info" @bind="_serialStopBit" @bind:after="SaveConfig" style="width:120px;">
+                            <option value="@StopBits.None">0</option>
+                            <option value="@StopBits.One">1</option>
+                            <option value="@StopBits.Two">2</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+
+@code {
+    private bool sombre = Data.AppConfig.Sombre;
+    private string backgroud_color = "";
+    private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
+
+    private int _serialBaudrate = AppConfig.SerialBaudRate;
+    private string _serialPortName = AppConfig.SerialPortName;
+    private Parity _serialParity = (Parity)AppConfig.SerialParity;
+    private StopBits _serialStopBit = (StopBits)AppConfig.SerialStopBits;
+    private int _serialDataBit = AppConfig.SerialDataBits;  
+    private  string [] _availablePorts = [] ;
+    private int [] _serialBaudrates = [1200, 2400, 4800, 9600];
+    private int[] _serialDataBits = [7, 8];
+
+
+    protected override void OnInitialized()
+    {
+        backgroud_color = sombre ? "#000000" : "#FFFFFF";
+        _availablePorts = serialService.GetAvailablePorts();        
+    }
+
+    private void SaveConfig()
+    {
+        serialService.ClosePort();
+        AppConfig.SetSerialPortName(_serialPortName);
+        AppConfig.SetSerialBaudRate(_serialBaudrate);   
+        AppConfig.SetSerialStopBits((int)_serialStopBit);
+        AppConfig.SetSerialParity((int)_serialParity);
+        AppConfig.SetSerialDataBits(_serialDataBit);
+        // GS-232b 1200 to 9600 , 8 data bits, no parity, 1 stop bit. hardcontrol cts port
+    }
+
+}

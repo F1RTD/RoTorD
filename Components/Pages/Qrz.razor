@@ -1,0 +1,254 @@
+﻿@page "/qrz"
+@using System.Threading.Tasks
+@using Data
+@using RoTorD.Interfaces
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+@inject IAzimutService AzimutService
+<PageTitle>Qrz</PageTitle>
+
+<style>
+
+    body {
+        background-color: @backgroud_color;
+        cursor: @(showMouseCursor ? "default" : "none");
+    }
+
+        body * {
+            cursor: @(showMouseCursor ? "default" : "none") !important;
+        }
+
+    .custom-border {
+        border: 3px solid;
+        border-color: grey;
+        border-radius: 15px;
+    }
+
+</style>
+
+<AlphaModal />
+<ConfirmModal @ref="_confirmModal"></ConfirmModal>
+
+<div class="container-fluid mt-2">
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+
+            <div class="card-body d-flex justify-content-center align-items-center">
+
+                <!-- Bloc centré : image + contenu -->
+                <div class="d-flex align-items-center">
+
+                    <!-- Image QRZ -->
+                    <div class="me-3">
+                        <img src="@imageQrz" style="width:64px;height:64px;" />
+                    </div>
+
+                    <!-- Informations + saisie -->
+                    <div>
+                        <div class="fw-bold text-center">
+                            Données qrz.com
+                        </div>
+
+                        <small class="d-block mb-2 text-center">
+                            <strong>Expiration de session :</strong> @Data.QrzApi.Session.SubExp UTC
+                        </small>
+
+                        <div class="d-flex align-items-center justify-content-center gap-2">
+                            <input class="form-control" style="max-width:180px;" type="text" maxlength="10" placeholder="Indicatif" @bind="_qrzCallsign.Qrz" @bind:after="GetQrz" @onclick="OpenAlphaModal" />
+                            <button class="btn btn-danger" onclick="window.location.href='/map'">Fermer</button>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="col-12 col-md-auto" style="display:@(_qrzCallsign.Qrz != "" ? "bloc" : "none")">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+
+            <div class="card-body d-flex justify-content-center align-items-center">
+
+                <!-- Bloc responsive -->
+                <div class="d-flex flex-column flex-md-row align-items-center">
+
+                    <!-- Image -->
+                    <div class="mb-3 mb-md-0 me-md-3">
+                        <img src="@_qrzCallsign.Image" style="max-width:200px; max-height:200px; width:auto; height:auto;" />
+                    </div>
+
+                    <!-- Informations -->
+                    <div>
+                        <div>
+                            <small>
+                                <strong>Nom :</strong> @_qrzCallsign.Name
+                            </small>
+                        </div>
+
+                        <div>
+                            <small>
+                                <strong>Country :</strong> @_qrzCallsign.Country
+                            </small>
+                        </div>
+
+                        <div>
+                            <small>
+                                <strong>Locator :</strong> @_qrzCallsign.Locator
+                            </small>
+                        </div>
+
+                        <div>
+                            <small>
+                                <strong>Latitude / Longitude :</strong> @_qrzCallsign.Latitude / @_qrzCallsign.Longitude
+                            </small>
+                        </div>
+
+                        <div>
+                            <small style="visibility:@(_qrzCallsign.Dxcc != "" ? "visible" : "hidden")">
+                                <strong>DXCC :</strong> @_qrzCallsign.Dxcc
+                            </small>
+
+                            <small style="visibility:@(_qrzCallsign.CqZone != "" ? "visible" : "hidden")">
+                                <strong>CQ Zone :</strong> @_qrzCallsign.CqZone
+                            </small>
+
+                            <small style="visibility:@(_qrzCallsign.ItuZone != "" ? "visible" : "hidden")">
+                                <strong>ITU Zone :</strong> @_qrzCallsign.ItuZone
+                            </small>
+                        </div>
+
+                        <div>
+                            <small style="visibility:@(_qrzCallsign.Distance > 0 ? "visible" : "hidden")">
+                                <strong>Distance :</strong> @_qrzCallsign.Distance Km
+                            </small>
+
+                            <small><strong>Azimut :</strong> @_qrzCallsign.Azimut°</small>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-12 col-md-auto" style="display:@(_qrzCallsign.Qrz != "" ? "bloc" : "none")">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex justify-content-center align-items-center">
+                <div class="d-flex align-items-center gap-5">
+                    <button class="btn btn-primary btn-lg" @onclick="SetRotor">Azimut @_resultAzimut°</button>
+                    <button class="btn btn-info btn-lg" @onclick="SetRotorLongpath">Longpath @_resultLongPath°</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto" style="display:@(Data.QrzApi.Session.Error != "" ? "block" : "none")">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex justify-content-center align-items-center">
+                <span class="text-muted"><strong><span style="color:red">@Data.QrzApi.Session.Error</span></strong></span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+ 
+
+
+@code {
+
+    private bool sombre = Data.AppConfig.Sombre;
+    private string backgroud_color = "";
+    private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+    private DotNetObjectReference<Qrz> _dotNetRef = default!;
+    private ConfirmModal _confirmModal = default!;
+    private Data.QrzApi.QrzCallsign _qrzCallsign = new();
+    private int _resultAzimut = 0;
+    private int _resultLongPath = 0;
+    private string imageQrz = "";
+
+    protected override void OnInitialized()
+    {
+        backgroud_color = sombre ? "#000000" : "#FFFFFF";
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _dotNetRef = DotNetObjectReference.Create(this);
+        Data.QrzApi.Session.Error = "";
+        imageQrz = "images/qrz.png";
+
+        if (Data.QrzApi.Session.SubExp <= DateTime.UtcNow)
+        {
+            await Data.QrzApi.GetSession(Data.AppConfig.QrzUser,Data.AppConfig.QrzPassword);          
+        }
+    }
+
+
+    private async void GetQrz()
+    {       
+        _qrzCallsign = await Data.QrzApi.GetCallSign(_qrzCallsign.Qrz);
+        _resultAzimut = _qrzCallsign.Azimut;
+        _resultLongPath = (_resultAzimut + 180) % 360;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+
+    #region "AlphaModal"
+
+    public async Task OpenAlphaModal()
+    {
+        if (!AppConfig.UseVirtualKeyboard)
+        {
+            return;
+        }
+        var options = new
+        {
+            title = "QRZ",
+            defaultValue = "",
+            maxLength = 10
+        };
+        await JS.InvokeVoidAsync("openAlphaModalInterop",options, _dotNetRef);
+    }
+
+    [JSInvokable]
+    public void AlphaModalResult(string value)
+    {
+        _qrzCallsign.Qrz = value;
+        GetQrz(); 
+    }
+
+
+    private void SetRotor()
+    {
+        Rotate(_resultAzimut);
+    }
+
+    private void SetRotorLongpath()
+    {
+        Rotate(_resultLongPath);
+    }
+
+    private async void Rotate(int result)
+    {
+        int without_overlap = Math.Abs(result - AzimutService.Azimut); //angle sans overlap
+        int with_overlap = AzimutService.Get_WithOverlap(result);
+        if (with_overlap < without_overlap && with_overlap <= (Data.AppConfig.MaxRotation - 360))
+        {
+            bool answer = await _confirmModal.ShowAsync("Overlap","Utiliser l'overlap ? (" + with_overlap.ToString() + "°)");
+            result = answer ? result += 360 : result;                                
+        }        
+        _= AzimutService.RotateTo(result);
+        Nav.NavigateTo("/map");
+    }
+    #endregion
+
+}
+
+

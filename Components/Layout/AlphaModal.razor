@@ -1,0 +1,146 @@
+﻿
+<style>
+
+    .alpha-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 6px 4px;
+    }
+
+    .alpha-key {
+        height: min(40px, 8vw);
+        font-size: min(.9rem, 3vw);
+        padding: 0;
+    }
+
+</style>
+
+<div class="modal fade" id="alphaModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal" style="max-width: 600px; margin-top: -30px;">
+        <div class="modal-content">
+
+            <div class="modal-header py-2 bg-primary text-white">
+                <h5 class="modal-title w-100 text-center" id="alphaModalTitle">Saisir valeur</h5>
+            </div>
+
+            <div class="modal-body py-2">
+
+                <!-- Affichage -->
+                <div id="alphaDisplay"
+                     class="border rounded text-center fw-bold mb-2"
+                     style="font-size:1.2rem;height:32px;line-height:32px;">
+                </div>
+
+                <!-- Clavier -->
+                <div class="alpha-grid">
+                    <!-- boutons générés en JS -->
+                </div>
+
+            </div>
+
+            <div class="modal-footer p-2 d-flex justify-content-end">
+                <button class="btn btn-success btn-lg" id="alphaOk">Valider</button>
+                <button class="btn btn-dark btn-lg" id="alphaCancel">Annuler</button>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+        function openAlphaModal(options) {
+        return $.Deferred(function (dfd) {
+            const {
+                title = "Saisie",
+                defaultValue = "",
+                maxLength = 10
+            } = options;
+
+            const modalEl = document.getElementById('alphaModal');
+            const modal = new bootstrap.Modal(modalEl);
+            const display = $('#alphaDisplay');
+            const grid = $('.alpha-grid');
+
+            let value = defaultValue.toString();
+
+            $('#alphaModalTitle').text(title);
+            display.text(value);
+
+            // Génération des touches
+            const keys = [
+                ...'0123456789'.split(''),
+                ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
+            ];
+
+            grid.empty();
+            keys.forEach(k => {
+                $('<button>')
+                    .addClass('btn btn-light alpha-key')
+                    .text(k)
+                    .on('click', () => {
+                        if (value.length < maxLength) {
+                            value += k;
+                            display
+                                .fadeOut(80, () => display.text(value).fadeIn(80));
+                        }
+                    })
+                    .appendTo(grid);
+            });
+
+            //Effacer dernier caractère
+            $('<button>')
+                .addClass('btn btn-warning alpha-key')
+                .html('&#8592;') // ←
+                .on('click', () => {
+                    if (value.length > 0) {
+                        value = value.slice(0, -1);
+                        display.fadeOut(80, () => display.text(value).fadeIn(80));
+                    }
+                })
+                .appendTo(grid);
+
+            //Effacer tout
+            $('<button>')
+                .addClass('btn btn-danger alpha-key')
+                .text('X')
+                .on('click', () => {
+                    value = '';
+                    display.fadeOut(80, () => display.text(value).fadeIn(80));
+                })
+                .appendTo(grid);
+
+            // Valider
+           $('#alphaOk').off('click').on('click', function () {
+                modal.hide();
+                dfd.resolve(value);
+            });
+
+            //Fermer
+            $('#alphaCancel').off('click').on('click', function () {
+                modal.hide();
+                dfd.resolve(null);
+            });
+
+            modal.show();
+        }).promise();
+    }
+
+    
+    //(title, defaultValue, maxLength, dotNetObjRef)
+    window.openAlphaModalInterop = async function (options, dotNetObjRef) {
+
+        const value = await openAlphaModal({
+            title: options.title != null ? options.title : "Valeur",
+            defaultValue: options.defaultValue != null ? "" : defaultValue,          
+            maxLength : options.maxLength  != null ? options.maxLength  : 30,
+        });
+
+        if (value !== null) {
+            // Appel de la méthode C# via la référence passée
+            dotNetObjRef.invokeMethodAsync('AlphaModalResult', value);
+        }
+    };
+
+</script>

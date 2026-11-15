@@ -1,0 +1,253 @@
+﻿@page "/calibrage"
+@using System.Threading.Tasks
+@using Data
+@using RoTorD.Interfaces
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+@inject IAzimutService AzimutService
+<PageTitle>Calibrage</PageTitle>
+
+<style>
+    body {
+        background-color: @backgroud_color;
+        cursor: @(showMouseCursor ? "default" : "none");
+    }
+
+        body * {
+            cursor: @(showMouseCursor ? "default" : "none") !important;
+        }
+
+    .custom-border {
+        border: 3px solid;
+        border-color: grey;
+        border-radius: 15px;
+    }
+</style>
+
+<div class="container-fluid mt-2">
+
+     <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-center">
+                <div class="d-flex align-items-center gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="fw-bold">Calibrage</div>                       
+                    </div>
+                    <div class="ms-auto">
+                        <button class="btn btn-danger" onclick="window.location.href='/config'">Fermer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">Rotation minimim</div>
+                        <small>Angle de rotation minimum du rotor (Valeur comprise entre 0 et 180)</small>
+                    </div>
+                    <div class="ms-auto">
+                    <input type="text" class="form-control bg-info  text-center" style="width:120px;" @bind="minRotation" @bind:after="SaveConfig" />
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+     <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">Rotation maximum</div>
+                        <small>Angle de rotation maximum du rotor (Valeur comprise entre 181 et 450)</small>
+                    </div>
+                    <div class="ms-auto">
+                    <input type="text" class="form-control bg-info  text-center" style="width:120px;" @bind="maxRotation" @bind:after="SaveConfig" />
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">ADC à @minRotation°</div>
+                        <small>Valeur de l'ADC à Azimut @minRotation</small>
+                    </div>
+                    <div class="ms-auto">
+                    <input type="text" class="form-control bg-info  text-center" style="width:120px;" @bind="minAdcRotate" @bind:after="SaveConfig" />
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div class="fw-bold">ADC à @maxRotation°</div>
+                        <small>Valeur de l'ADC à Azimut @maxRotation</small>
+                    </div>
+                    <div class="ms-auto">
+                    <input type="text" class="form-control bg-info  text-center" style="width:120px;" @bind="maxAdcRotate" @bind:after="SaveConfig" />
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="fw-bold">Calibrage @minRotation°</div>
+                        <smal>Tourne le rotor jusqu'à la butée minimum et enregistre la valeur de référence.</smal>
+                    </div>
+                    <div class="ms-auto">
+                        <small class="clignote" style="background-color:white;color:red;display:@(onsettingMin ? "inline" : "none")">Calibrage en cours</small>
+                        <button class="btn btn-warning btn" @onclick="SetMinAdc" style="display:@(onsettingMin || onsettingMax ? "none" : "inline")">Démarrer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+     </div>
+
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="fw-bold">Calibrage @maxRotation°</div>
+                        <smal>Tourne le rotor jusqu'à la butée maximum et enregistre la valeur de référence.</smal>
+                    </div>
+                    <div class="ms-auto">
+                        <small class="clignote" style="background-color:white;color:red;display:@(onsettingMin ? "inline" : "none")">Calibrage en cours</small>
+                        <button class="btn btn-warning btn" @onclick="SetMaxAdc" style="display:@(onsettingMin || onsettingMax ? "none" : "inline")">Démarrer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+     </div>
+
+      <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex align-items-start">
+                <div class="d-flex align-items-start gap-4 w-100">
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="fw-bold">ADC</div>
+                        <smal>Valeur courrante de l'ADC.</smal>
+                    </div>
+                    <div class="ms-auto">
+                        <label class="form-control bg-success  text-center" style="width:100px;"> @adcazimut</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+     </div>
+
+</div>
+
+
+
+@code {
+    private bool sombre = Data.AppConfig.Sombre;
+    private string backgroud_color = "";
+    private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
+    private HubConnection? hubConnection;
+    private int minRotation = AppConfig.MinRotation;
+    private int maxRotation = AppConfig.MaxRotation;
+    private int minAdcRotate = AppConfig.MinAdcRotate;
+    private int maxAdcRotate = AppConfig.MaxAdcRotate;
+    private int adcazimut = 0;
+    private bool onsettingMin = false;
+    private bool onsettingMax = false;
+
+    protected override void OnInitialized()
+    {
+        backgroud_color = sombre ? "#000000" : "#FFFFFF";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            hubConnection = new
+            HubConnectionBuilder()
+                .WithUrl(Nav.ToAbsoluteUri("/datahub"))
+                .WithAutomaticReconnect()
+                .Build();
+
+
+            hubConnection.On("AzimuService", async () =>
+            {              
+                adcazimut = AzimutService.AdcAzimut;              
+                _= InvokeAsync(StateHasChanged);
+            });
+
+            await hubConnection.StartAsync();
+
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+        }
+    }
+
+
+    private async void SetMinRotation()
+    {
+        minAdcRotate = adcazimut;        
+        SaveConfig();
+    }
+
+    private async void SetMaxRotation()
+    {
+        maxAdcRotate = adcazimut;
+        SaveConfig();
+    }
+
+    private async void SetMinAdc()
+    {
+        onsettingMin = true;
+        await AzimutService.RotateToMin();
+        minAdcRotate = adcazimut;
+        onsettingMin = false;
+        Console.WriteLine($"MinAdc = {AzimutService.AdcAzimut}");
+    }
+
+    private async void SetMaxAdc()
+    {
+        onsettingMax = true;
+        await AzimutService.RotateToMax();
+        onsettingMax = false;
+        maxAdcRotate = adcazimut;
+        Console.WriteLine($"MaxAdc = {AzimutService.AdcAzimut}");
+    }
+
+    
+
+
+    private void SaveConfig()
+    {
+        AppConfig.SetMinRotation(minRotation);
+        AppConfig.SetMaxRotation(maxRotation);
+        AppConfig.SetMinAdcRotate(minAdcRotate);
+        AppConfig.SetMaxAdcRotate(maxAdcRotate);
+        AppConfig.Save();
+    }
+
+}

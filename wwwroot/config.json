@@ -1,0 +1,20 @@
+{
+  "Sombre": true,
+  "TimeUtc": false,
+  "RotorSpeed": true,
+  "RotorAcceleration": false,
+  "MinRotation": 0,
+  "MaxRotation": 450,
+  "MinAdcRotate": 0,
+  "MaxAdcRotate": 4096,
+  "Locator": "jn27qh",
+  "QrzUser": "",
+  "QrzPassword": "",
+  "SerialPortName": "",
+  "SerialBaudRate": 9600,
+  "SerialParity": 0,
+  "SerialDataBits": 8,
+  "SerialStopBits": 1,
+  "UseVirtualKeyboard": true,
+  "ShowMouseCursor": true
+}

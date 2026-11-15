@@ -1,0 +1,646 @@
+﻿@page "/Map"
+@using RoTorD.Interfaces
+@rendermode InteractiveServer
+
+<PageTitle>Rotor Azimut</PageTitle>
+@inject NavigationManager Nav
+@inject IAzimutService azimutService
+
+<style>
+
+    body {
+        background-color: @backgroud_color;
+        cursor: @(showMouseCursor ? "default" : "none");
+    }
+
+        body * {
+            cursor: @(showMouseCursor ? "default" : "none") !important;
+        }
+
+    /* Style de l'afficheur d'azimut */
+    .digital-azimut {
+        cursor: pointer;
+        border-style: none;    
+        font-family: '7SEG', monospace;
+        font-size: 2.0rem;
+        padding: 5px 1;
+        letter-spacing: 3px;
+        text-align: center;
+        text-shadow: 0 0 2px, 0 0 4px;
+    }
+
+        .digital-azimut.standard {
+            color: yellow;
+            text-shadow: 0 0 2px yellow, 0 0 4px yellow;
+        }
+
+        .digital-azimut.rotate {
+            color: orange;
+            text-shadow: 0 0 2px orange, 0 0 4px orange;
+        }
+
+        .digital-azimut.overload {
+            color: red;
+            text-shadow: 0 0 2px red, 0 0 4px red;
+        }
+
+        .digital-azimut-destination {
+        font-size: 1rem;
+        vertical-align: central;
+        justify-content: end;
+        color: aqua;
+        }
+
+        .digital-azimut-overload-mini {
+            font-size: 1rem;
+            vertical-align: central;
+            justify-content: end;
+            color: yellow;
+        }
+
+    
+
+    .custom-border {
+        border: 3px solid;
+        border-color: grey;
+        border-radius: 15px;
+    }
+
+
+    .canvas-container {
+        width: min(800px, calc(100vh - 20px), 92vw);
+        aspect-ratio: 1 / 1;
+    }
+
+        .canvas-container canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        }
+   
+        .canvas-wrapper {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        }
+
+        .canvas-wrapper canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+    .clicked-image {
+        cursor: pointer;
+        transition: transform 0.1s ease;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-user-drag: none;
+        pointer-events: auto;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+        .clicked-image:active {
+            transform: scale(0.85);
+        }
+        
+
+    /* Style de l'afficheur de l'horloge digitale */
+    .digital-clock {
+        cursor: pointer;
+        border-style: none;
+        font-family: '7SEG', monospace;
+        font-size: 1.5rem;
+        padding: 5px 1;
+        letter-spacing: 0px;
+        text-align: center;
+        
+    }
+
+        .digital-clock.utc {
+            color: #ff1a1a;
+            text-shadow: 0 0 2px #ff1a1a, 0 0 4px #ff1a1a;
+        }
+
+        .digital-clock.local {
+            color: #00ff00;
+            text-shadow: 0 0 2px #00ff00, 0 0 4px #00ff00;
+        }
+
+        .digital-clock span {
+            display: inline-block;
+            width: 1ch;
+            text-align: center;
+        }
+
+
+    .clignote {
+        animation: clignotement 0.5s infinite;
+    }
+    @@keyframes clignotement {
+        0%, 50% {opacity: 1;}
+        51%, 100% {opacity: 0;}
+    }
+
+
+    .seven-seg {
+        font-family: '7SEG';
+    }
+    @@font-face {
+        font-family: '7SEG';
+        src:url('/fonts/7SEG.otf') format('opentype');
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+    }
+
+   
+</style>
+
+<NumericModal/>
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center align-items-start">
+
+        <div class="col-12 col-md-auto mb-2">
+            <div class="canvas-container">
+                <div class="canvas-wrapper">
+                    <canvas @ref="canvasMap" id="canvasMap"></canvas>
+                    <canvas @ref="canvasAig" id="canvasAig" @onwheel="OnWheel"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-auto">
+                      
+            <div class="card mb-1 custom-border bg-dark">
+                <div class="card-body py-2 d-flex justify-content-center align-items-center">
+                    <div class="digital-clock color-digit @(utcTime ? "utc" : "local")" @onclick="ToggleUtcTime">
+                        @heure
+                    </div>
+                </div>
+                
+                
+                <div class="card-body py-2 d-flex justify-content-center align-items-center digital-azimut color-digit @(autoProcess ? "rotate" : azimut > 360 ? "overload" : "standard")" @onclick="OpenNumeric">
+                    @azimut°
+                    <div class="digital-azimut-destination clignote" style="display:@(autoProcess ? "inline" : "none")">@(result_azimut != 1 ? result_azimut.ToString() + "°" : "stop")</div>
+                    <div class="digital-azimut-overload-mini" style="display:@(autoProcess ? "none" : azimut < 361 ? "none" : "inline")">@(azimut - 360)°</div>
+                </div>
+            </div>
+                
+            <div class="card mb-1 custom-border  @(sombre ? "bg-dark" : "bg-white") ">
+                <small class="text-center fst-italic fw-bold @(sombre ? "text-white" : "text-black")">CCW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Rotation&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CW</small>
+                <div class="card-body d-flex py-2 justify-content-center align-items-center gap-4">
+                    <img src="@imageCcw" class="clicked-image" @onpointerdown="OnMouseDownLeft" @onpointerup="OnMouseUpLeft" @onpointercancel="OnMouseUpLeft" />
+                    <img src="@imageCw" class="clicked-image" @onpointerdown="OnMouseDownRight" @onpointerup="OnMouseUpRight" @onpointercancel="OnMouseUpRight" />
+                </div>               
+            </div>
+
+             
+            <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white")">
+                <small class="text-center fst-italic fw-bold @(sombre ? "text-white" : "text-black")">Vitesse</small>
+                <div class="card-body py-2 d-flex justify-content-between align-items-center w-100" style="visibility:@(rotorSpeed ? "visible" : "hidden")">                  
+                    <img src="@imageMoins" class="clicked-image" @onclick="DownSpeed"/>
+                    <img src="@imageSpeed" style="height:50px;width:60px;" />
+                    <img src="@imagePlus" class="clicked-image" @onclick="UpSpeed"/>                                       
+                </div>
+            </div>
+
+            <div class="card mb-2 custom-border @(sombre ? "bg-dark" : "bg-white")">
+                <div class="card-body py-2 d-flex justify-content-center align-items-center gap-4">                   
+                    <img src="@imageQrz" class="clicked-image" style="cursor:pointer;visibility:@(Data.AppConfig.QrzUser != string.Empty && Data.AppConfig.QrzPassword != string.Empty ? "visible" : "hidden")" @onclick='() => Nav.NavigateTo("/qrz")' />
+                    <img src="@imageGrid" class="clicked-image" style="cursor:pointer;" @onclick='() => Nav.NavigateTo("/grid")' />
+                    <img src="@imageConfig" class="clicked-image" style="cursor:pointer;" @onclick='() => Nav.NavigateTo("/config")' alt="Config" title="Config" />
+                </div>              
+            </div>
+           
+            <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white")">
+                <small class="text-center fst-italic fw-bold @(sombre ? "text-white" : "text-black")">RoTorD v1.0 &nbsp;&nbsp; &copy; 2026 F1RTD</small>
+            </div>
+        </div>
+       
+    </div>
+</div>
+
+@code {
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+    private DotNetObjectReference<Map> dotNetRef = default!;
+
+    private HubConnection? hubConnection;
+
+    private ElementReference canvasMap;
+    private ElementReference canvasAig;
+
+    private bool utcTime = Data.AppConfig.TimeUtc;
+    private bool rotorSpeed = Data.AppConfig.RotorSpeed;
+    private bool autoSpeed = Data.AppConfig.RotorAcceleration;
+
+    private string heure = "00:00:00:";
+    private double zoom = 1;
+    private int azimut = 0;
+    private int result_azimut = -1;
+    private bool autoProcess = false;
+
+    private bool sombre = Data.AppConfig.Sombre;
+    private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
+    private string imageMap = "";
+    private string backgroud_color = "";
+    
+    private string imageSpeed = "images/speed0.png";
+    private string imageQrz = "images/qrz.png";
+    private string imageGrid = "images/grid.png";
+    private string imageConfig = "images/config.png";
+    private string imagePlus = "images/plus.png";
+    private string imageMoins = "images/moins.png";
+    private string imageCw = "images/cw.png";
+    private string imageCcw = "images/ccw.png";
+
+    private bool isPressedRotateLeft = false;
+    private bool isPressedRotateRight = false;
+
+    protected override void OnInitialized()
+    {
+        dotNetRef = DotNetObjectReference.Create(this);
+        _ = isPressedRotateLeft;
+        _ = isPressedRotateRight;
+        imageMap = sombre ? "images/worldmap_dark.png" : "images/worldmap_light.png";
+        backgroud_color = sombre ? "#000000" : "#FFFFFF";
+        
+    }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {           
+            await JS.InvokeVoidAsync("initCanvas", imageMap, 1);
+
+            hubConnection = new
+            HubConnectionBuilder()
+                .WithUrl(Nav.ToAbsoluteUri("/datahub"))
+                .WithAutomaticReconnect()
+                .Build();
+
+            hubConnection.On("AzimuService", async () =>
+            {
+                heure = !utcTime ? DateTime.Now.ToString("HH: mm: ss") : DateTime.UtcNow.ToString("HH: mm: ss");
+                azimut = azimutService.Azimut;
+                autoProcess = azimutService.DestAzimut != -1;
+                result_azimut = azimutService.DestAzimut;
+                imageSpeed = $"images/speed{azimutService.Speed}.png";
+                _ = JS.InvokeVoidAsync("drawMapPointer", azimut);
+                _ = InvokeAsync(StateHasChanged);
+            });
+
+            await hubConnection.StartAsync();                    
+        }   
+    }
+
+    private void ToggleUtcTime()
+    {
+        utcTime = !utcTime;
+        Data.AppConfig.SetTimeUtc(utcTime);
+        Data.AppConfig.Save();
+    }
+
+    #region "bouton rotation"
+
+    private void OnMouseDownLeft(MouseEventArgs e)
+    {
+        isPressedRotateLeft = true;
+        azimutService.RotateLeft();
+    }
+
+    private void OnMouseUpLeft(MouseEventArgs e)
+    {
+        isPressedRotateLeft = false;
+        azimutService.RotateStop();
+    }
+
+    private void OnMouseDownRight(MouseEventArgs e)
+    {
+        isPressedRotateRight = true;
+        azimutService.RotateRight();
+    }
+
+    private void OnMouseUpRight(MouseEventArgs e)
+    {
+        isPressedRotateRight = false;
+        azimutService.RotateStop();
+    }
+
+
+    #endregion
+
+
+    #region "ModalNumericAzimut"
+
+    public async Task OpenNumeric()
+    {
+        if (autoProcess)
+        {
+            azimutService.RotateStop();
+            return;
+        }
+
+        var options = new
+        {
+            title = "AZIMUT",
+            defaultValue = 0,
+            min = Data.AppConfig.MinRotation,
+            max = Data.AppConfig.MaxRotation,
+            maxDigits = 3
+        };
+
+        await JS.InvokeVoidAsync("openNumericModalInterop", options, dotNetRef);
+    }
+
+    [JSInvokable]
+    public async void NumericModalResult(int value)
+    {
+        result_azimut = value;
+        await azimutService.RotateTo(result_azimut);
+    }
+
+    #endregion
+
+    #region "speed"
+
+    private void UpSpeed()
+    {
+        azimutService.UpSpeed();
+    }
+
+    private void DownSpeed()
+    {
+        azimutService.DownSpeed(); ;
+    }
+
+    #endregion
+
+
+    #region "map zoom"
+
+    private async void OnWheel(WheelEventArgs e)
+    {
+        if (e.DeltaY > 0)
+        {
+            zoom = zoom < 10 ? zoom + 0.5 : zoom;
+        }
+        else
+        {
+            zoom = zoom > 1 ? zoom - 0.5 : zoom;
+        }
+        await JS.InvokeVoidAsync("initCanvas", imageMap, zoom);
+    }
+
+    #endregion
+
+   
+
+}
+
+
+<script>
+
+    document.addEventListener("contextmenu", function(e) {
+        if (e.target.classList.contains("clicked-image"))
+        {
+            e.preventDefault();
+        }
+     });
+
+
+    window.initCanvas = (imageMap, zoom = 1) => {
+
+        const cnvMap = document.getElementById("canvasMap");
+        const cnvAig = document.getElementById("canvasAig");
+
+        function resizeCanvas() {
+            const size = cnvMap.parentElement.clientWidth;
+
+            cnvMap.width = size;
+            cnvMap.height = size;
+            cnvAig.width = size;
+            cnvAig.height = size;
+            sizes = size * zoom;
+            center = (size - sizes) / 2;
+
+            const ctx = cnvMap.getContext("2d");
+            const img = new Image();
+
+            img.onload = () => {
+                ctx.clearRect(0, 0, size, size);
+                ctx.drawImage(img, center, center, sizes, sizes);
+            };
+
+            img.src = imageMap;
+            drawMapPointer(0);
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+    };
+
+
+
+    /*
+    window.drawMapPointer = (azimut) => {
+        const cnm = document.getElementById("canvasMap");
+        const cnv = document.getElementById("canvasAig");
+        let sizebase = cnm.width / 2;
+        let sizepointer = sizebase - 10;
+        let ctx = cnv.getContext("2d");
+
+        azimut = 90 - parseInt(azimut);
+        let rad = (azimut * Math.PI) / 180;
+
+        // Coordonnées du tip et du contrepoids
+        let tipX = sizebase + sizepointer * Math.cos(rad);
+        let tipY = sizebase - sizepointer * Math.sin(rad);
+        let backX = sizebase - sizepointer * 1 * Math.cos(rad);
+        let backY = sizebase + sizepointer * 1 * Math.sin(rad);
+
+        // Effacer le canvas
+        ctx.clearRect(0, 0, cnv.width, cnv.height);
+
+        // --- Contrepoids gris semi-transparent avec ombre ---
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.3)";
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 1;
+        ctx.strokeStyle = "rgba(100,100,100,0.6)";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sizebase, sizebase);
+        ctx.lineTo(backX, backY);
+        ctx.stroke();
+        ctx.restore();     
+
+        // --- Aiguille rouge avec dégradé et liseré noir ---
+        let grad = ctx.createLinearGradient(sizebase, sizebase, tipX, tipY);
+        grad.addColorStop(0, "#FF0000"); // base foncée
+        grad.addColorStop(1, "#AF0000"); // pointe vive
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.4)";
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 1;
+        ctx.strokeStyle = "black"; // liseré
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sizebase, sizebase);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Dessin du dégradé rouge au-dessus
+        ctx.save();
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sizebase, sizebase);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+        ctx.restore();
+
+        // --- Cercle central noir ---
+        ctx.beginPath();
+        ctx.arc(sizebase, sizebase, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = "red";
+        ctx.fill();
+    };*/
+
+
+    //smooth aiguille
+    let currentAzimut = null;
+    let targetAzimut = null;
+    let animationRunning = false;
+
+    window.drawMapPointer = (azimut) => {
+        targetAzimut = ((parseFloat(azimut) % 360) + 360) % 360;
+
+        if (currentAzimut === null) {
+            currentAzimut = targetAzimut;
+        }
+
+        if (!animationRunning) {
+            animationRunning = true;
+            requestAnimationFrame(animatePointer);
+        }
+    };
+
+    function animatePointer() {
+
+        // Calcul du plus court chemin angulaire
+        let diff = ((targetAzimut - currentAzimut + 540) % 360) - 180;
+
+        // Facteur de lissage (à ajuster)
+        const smoothing = 0.12;
+
+        currentAzimut += diff * smoothing;
+        currentAzimut = (currentAzimut + 360) % 360;
+
+        // Dessin de l'aiguille
+        renderPointer(currentAzimut);
+
+        // Continuer tant qu'il reste un écart significatif
+        if (Math.abs(diff) > 0.05) {
+            requestAnimationFrame(animatePointer);
+        } else {
+            currentAzimut = targetAzimut;
+            renderPointer(currentAzimut);
+            animationRunning = false;
+        }
+    }
+
+    function renderPointer(azimut) {
+
+        const cnm = document.getElementById("canvasMap");
+        const cnv = document.getElementById("canvasAig");
+
+        if (!cnm || !cnv) return;
+
+        let sizebase = cnm.width / 2;
+        let sizepointer = sizebase - 10;
+        let ctx = cnv.getContext("2d");
+
+        let angle = 90 - azimut;
+        let rad = (angle * Math.PI) / 180;
+
+        let tipX = sizebase + sizepointer * Math.cos(rad);
+        let tipY = sizebase - sizepointer * Math.sin(rad);
+
+        let backX = sizebase - sizepointer * Math.cos(rad);
+        let backY = sizebase + sizepointer * Math.sin(rad);
+
+        ctx.clearRect(0, 0, cnv.width, cnv.height);
+
+        // Contrepoids gris
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.3)";
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 1;
+        ctx.strokeStyle = "rgba(100,100,100,0.6)";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sizebase, sizebase);
+        ctx.lineTo(backX, backY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Liseré noir
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.4)";
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 1;
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sizebase, sizebase);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Aiguille rouge avec dégradé
+        let grad = ctx.createLinearGradient(
+            sizebase, sizebase, tipX, tipY
+        );
+
+        grad.addColorStop(0, "#FF0000");
+        grad.addColorStop(1, "#AF0000");
+
+        ctx.save();
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sizebase, sizebase);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Axe central
+        ctx.beginPath();
+        ctx.arc(sizebase, sizebase, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = "red";
+        ctx.fill();
+    }
+    
+    
+
+</script>

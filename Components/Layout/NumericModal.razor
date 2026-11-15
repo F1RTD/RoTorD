@@ -1,0 +1,224 @@
+﻿
+
+<style>
+    /* ===== Affichage numérique ===== */
+    .numeric-display {
+        font-size: 1.8rem;
+        font-weight: bold;
+        height: 40px;
+        line-height: 40px;
+        text-align: center;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        background-color: #f8f9fa;
+        overflow: hidden;
+    }
+
+    /* ===== Grille des boutons ===== */
+    #numericModal .numeric-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 70px); /* largeur fixe par bouton */
+        gap: 6px;
+        justify-content: center; /* centre la grille dans le modal */
+    }
+
+    #numericModal .numeric-grid .numeric-btn {
+        font-size: 1.4rem;
+        padding: 12px 0;
+        width: 100%; /* prend toute la colonne */
+        height: 55px;
+        border-radius: 8px;
+        background-color: #e9ecef;
+        border: 1px solid #ced4da;
+        transition: background-color 0.2s;
+        min-width: 0; /* évite débordement */
+          
+    }
+
+    #numericModal .numeric-grid .numeric-btn:hover {
+        background-color: #dee2e6;
+    }
+
+    
+
+    #numericBack {
+        background-color: gold !important;
+        color: #212529;
+    }
+
+    #numericBack:hover {
+            background-color: #ffc107 !important;
+        color: #212529;
+    }
+
+    #numericClear {
+        background-color: red !important;
+        color: #fff;
+    }
+
+    #numericClear:hover {
+            background-color: #dc3545 !important;
+        color: #fff;
+    }
+
+    /* ===== Modal spécifique ===== */
+    #numericModal .modal-dialog {
+        width: fit-content; /* largeur auto selon contenu */
+        margin-left: auto; /* centrage horizontal */
+        margin-right: auto;
+    }
+
+    #numericModal .modal-content {
+        width: auto; /* largeur adaptée au contenu */
+        max-width: 100%;
+    }
+
+   
+    
+</style>
+
+<div class="modal fade" id="numericModal" tabindex="-1" aria-labelledby="numericModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2 bg-primary text-white">
+                <h5 class="modal-title w-100 text-center" id="numericModalLabel">Saisir valeur</h5>               
+            </div>
+            <div class="modal-body p-1">
+                <div id="numericInput" class="numeric-display mb-2">0</div>
+                <div class="numeric-grid">
+                    <button class="btn numeric-btn" data-num="1">1</button>
+                    <button class="btn numeric-btn" data-num="2">2</button>
+                    <button class="btn numeric-btn" data-num="3">3</button>
+                    <button class="btn numeric-btn" data-num="4">4</button>
+                    <button class="btn numeric-btn" data-num="5">5</button>
+                    <button class="btn numeric-btn" data-num="6">6</button>
+                    <button class="btn numeric-btn" data-num="7">7</button>
+                    <button class="btn numeric-btn" data-num="8">8</button>
+                    <button class="btn numeric-btn" data-num="9">9</button>
+                    <button class="btn numeric-btn" data-num="0">0</button>
+                    <button class="btn numeric-btn" id="numericBack">←</button>
+                    <button class="btn numeric-btn" id="numericClear">0</button>
+                </div>
+            </div>
+            <div class="modal-footer p-1 border-0 justify-content-end">
+                <button class="btn btn-success btn-lg" id="numericOk">Valider</button>
+                <button class="btn btn-dark btn-lg" id="numericCancel">Annuler</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+        function openNumericModal(options = {}) {
+
+        const min = options.min;
+        const max = options.max;
+        const defaultValue = options.defaultValue;
+        const maxDigits = options.maxDigits;
+        const title = options.title;
+
+        return $.Deferred(function (dfd) {
+            const $modal = $('#numericModal');
+            const $display = $('#numericInput');
+            const $okBtn = $('#numericOk');
+            $('#numericModalLabel').text(title);
+
+            let currentValue = defaultValue.toString();
+            $display.text(currentValue);
+            $display.removeClass('text-danger');
+
+                     
+            //Bootstrap 5 : créer une instance Modal
+            const modalInstance = new bootstrap.Modal($modal[0]);
+
+            function updateDisplay() {
+                $display.text(currentValue || "0");
+                const value = parseInt(currentValue);
+
+                //Si valeur > max, rouge et désactive Valider
+                if (value > max) {
+                    $display.addClass('text-danger');
+                    $okBtn.prop('disabled', true);
+                } else {
+                    $display.removeClass('text-danger');
+                    $okBtn.prop('disabled', false);
+                }
+            }
+
+            //Feedback visuel pour erreur
+            function flashError() {
+                $display.addClass('text-danger');
+                setTimeout(updateDisplay, 200);
+            }
+
+            //Boutons numériques
+            $modal.find('.numeric-btn').off('click').on('click', function () {
+                const num = $(this).data('num');
+
+                if (currentValue.length >= maxDigits) {
+                    flashError();
+                    return;
+                }
+
+                let newValue = (currentValue === "0" ? "" : currentValue) + num;
+
+                if (parseInt(newValue) > max) {
+                    flashError();
+                    return;
+                }
+
+                currentValue = newValue;
+                updateDisplay();
+            });
+
+            // Backspace
+            $('#numericBack').off('click').on('click', function () {
+                currentValue = currentValue.slice(0, -1);
+                if (currentValue === "") currentValue = min.toString();
+                updateDisplay();
+            });
+
+            // Clear
+            $('#numericClear').off('click').on('click', function () {
+                currentValue = min.toString();
+                updateDisplay();
+            });
+
+            // Valider
+            $okBtn.off('click').on('click', function () {
+                modalInstance.hide();
+                dfd.resolve(parseInt(currentValue));
+            });
+
+            // Annuler
+            $('#numericCancel').off('click').on('click', function () {
+                modalInstance.hide();
+                dfd.resolve(null);
+            });
+
+            updateDisplay();
+            modalInstance.show();
+        }).promise();
+    }
+
+    //(title, defaultValue, minvalue, maxvalue, maxDigits, dotNetObjRef)
+    window.openNumericModalInterop = async function (options, dotNetObjRef) {
+
+        const value = await openNumericModal({
+            title: options.title != null ? options.title : "Valeur",
+            defaultValue: options.defaultValue != null ? options.min : defaultValue,
+            min: options.min  != null ? options.min : 0,
+            max: options.maxvalue != null ? options.max : 450,
+            maxDigits: options.maxDigits != null ? options.maxDigits : 3,
+        });
+
+        if (value !== null) {
+            // Appel de la méthode C# via la référence passée
+            dotNetObjRef.invokeMethodAsync('NumericModalResult', value);
+        }
+    };
+
+</script>
+
+

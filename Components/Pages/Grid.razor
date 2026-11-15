@@ -1,0 +1,191 @@
+﻿@page "/grid"
+@using System.Threading.Tasks
+@using Data
+@using RoTorD.Interfaces
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+@inject IAzimutService AzimutService
+<PageTitle>Grid</PageTitle>
+
+<style>
+    body {
+        body {
+            background-color: @backgroud_color;
+            cursor: @(showMouseCursor ? "default" : "none");
+        }
+
+            body * {
+                cursor: @(showMouseCursor ? "default" : "none") !important;
+            }
+
+    .custom-border {
+        border: 3px solid;
+        border-color: grey;
+        border-radius: 15px;
+    }
+</style>
+
+<AlphaModal />
+<ConfirmModal @ref="_confirmModal"></ConfirmModal>
+
+<div class="container-fluid mt-2">
+    <div class="col-12 col-md-auto">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+
+            <div class="card-body d-flex justify-content-center align-items-center">
+
+                <!-- Bloc centré : image + contenu -->
+                <div class="d-flex align-items-center">
+
+                    <!-- Image QRZ -->
+                    <div class="me-3">
+                        <img src="@_imageGrid" style="width:64px;height:64px;" />
+                    </div>
+
+                    <!-- Informations + saisie -->
+                    <div>
+                        <div class="fw-bold text-center">
+                            Grid Locator
+                        </div>
+                       
+
+                        <small class="d-block mb-2 text-center">
+                            Calcul d'azimut à partir d'un locator
+                        </small>
+
+                        <div class="d-flex align-items-center justify-content-center gap-2">
+                            <input class="form-control" style="max-width:180px;" type="text" maxlength="10" placeholder="Locator" Locator" @bind="_qraLocator" @bind:after="GetLocator" @onclick="OpenAlphaModal" />
+                            <button class="btn btn-danger" onclick="window.location.href='/map'">Fermer</button>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto" style="display:@(_error == "" && _qraLocator != "" ? " block" : "none")">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex justify-content-center align-items-center">
+                <div class="d-flex align-items-center gap-5">
+                    <button class="btn btn-primary btn-lg" @onclick="SetRotor">Azimut @_resultAzimut°</button>
+                    <button class="btn btn-info btn-lg" @onclick="SetRotorLongpath">Longpath @_resultLongPath°</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-auto" style="display:@(_error != "" ? "block" : "none")">
+        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+            <div class="card-body d-flex justify-content-center align-items-center">
+                <span class="text-muted"><strong><span style="color:red">@_error</span></strong></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+@code {
+  
+    private bool sombre = Data.AppConfig.Sombre;
+    private string backgroud_color = "";
+    private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
+    private string _qraLocator = "";
+    private double _latitude = 0;
+    private double _longitude = 0;
+    private int _distance = 0;
+    private string _error = "";
+    private string _imageGrid = "";
+    private int _resultAzimut = 0;
+    private int _resultLongPath = 0;
+    private ConfirmModal _confirmModal = default!;   
+    private DotNetObjectReference<Grid> _dotNetRef = default!;
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+    
+
+    protected override void OnInitialized()
+    {
+        _imageGrid = "images/grid.png";
+        _dotNetRef = DotNetObjectReference.Create(this);
+        backgroud_color = sombre ? "#000000" : "#FFFFFF";
+    }
+    
+    private void GetLocator()
+    {
+
+        //TODO getsion d'erreur locator to lat long'
+        _error = "";
+        var (latlocal, lonlocal) = Data.GeoUtils.LocatorToLatLon(Data.AppConfig.Locator);
+        var (latlocator,lonlocator) = Data.GeoUtils.LocatorToLatLon(_qraLocator);
+        _latitude = latlocator;
+        _longitude = lonlocator;
+        var (dist, az) = Data.GeoUtils.DistanceAzimuth(latlocal, lonlocal, latlocator, lonlocator);
+        _distance = (int)dist;
+        _resultAzimut = (int)az;
+        _resultLongPath = (_resultAzimut + 180) % 360;
+    }
+    
+
+    #region "AlphaModal"
+
+    public async Task OpenAlphaModal()
+    {
+        if (!AppConfig.UseVirtualKeyboard)
+        {
+            return;
+        }
+        
+        var options = new
+        {
+            title = "LOCATOR",
+            defaultValue = "",
+            maxLength = 8
+        };
+
+        await JS.InvokeVoidAsync("openAlphaModalInterop",options, _dotNetRef);
+    }
+
+    [JSInvokable]
+    public void AlphaModalResult(string value)
+    {
+        _qraLocator = value;
+        GetLocator();
+    }
+
+    #endregion
+
+
+    private void SetRotor()
+    {
+        Rotate(_resultAzimut);
+    }
+
+
+    private void SetRotorLongpath()
+    {
+        Rotate(_resultLongPath);
+    }
+
+
+    private async void Rotate(int result)
+    {
+        int without_overlap = Math.Abs(result - AzimutService.Azimut);
+        int with_overlap = AzimutService.Get_WithOverlap(result);
+        if (with_overlap < without_overlap)
+        {
+            bool answer = await  _confirmModal.ShowAsync("Overlap", "Utiliser l'overlap ? (" + with_overlap.ToString() + "°)");
+            result = answer ? result += 360 : result;
+        }
+        _= AzimutService.RotateTo(result);
+        Nav.NavigateTo("/map");
+    }
+
+
+}
+
+
