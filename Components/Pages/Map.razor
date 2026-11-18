@@ -6,16 +6,20 @@
 @inject NavigationManager Nav
 @inject IAzimutService azimutService
 
+<HeadContent>
+    <link rel="stylesheet" href="@CssTheme" />
+</HeadContent>
+
+
 <style>
 
     body {
-        background-color: @backgroud_color;
         cursor: @(showMouseCursor ? "default" : "none");
     }
 
-        body * {
-            cursor: @(showMouseCursor ? "default" : "none") !important;
-        }
+    body * {
+        ursor: @(showMouseCursor ? "default" : "none") !important;
+    }
 
     /* Style de l'afficheur d'azimut */
     .digital-azimut {
@@ -30,41 +34,34 @@
     }
 
         .digital-azimut.standard {
-            color: yellow;
-            text-shadow: 0 0 2px yellow, 0 0 4px yellow;
+            color: var(--rotord-azimut);
+            text-shadow: 0 0 2px var(--rotord-azimut), 0 0 4px var(--rotord-azimut);
         }
 
         .digital-azimut.rotate {
-            color: orange;
-            text-shadow: 0 0 2px orange, 0 0 4px orange;
+            color: var(--rotord-azimut-move);
+            text-shadow: 0 0 2px var(--rotord-azimut-move), 0 0 4px var(--rotord-azimut-move);
         }
 
         .digital-azimut.overload {
-            color: red;
-            text-shadow: 0 0 2px red, 0 0 4px red;
+            color: var(--rotord-azimut-overlap);
+            text-shadow: 0 0 2px var(--rotord-azimut-overlap), 0 0 4px var(--rotord-azimut-overlap);
         }
 
         .digital-azimut-destination {
         font-size: 1rem;
         vertical-align: central;
         justify-content: end;
-        color: aqua;
+        color:  var(--rotord-azimut-destination);
         }
 
         .digital-azimut-overload-mini {
             font-size: 1rem;
             vertical-align: central;
             justify-content: end;
-            color: yellow;
+            color: var(--rotord-azimut-unoverlap);
         }
 
-    
-
-    .custom-border {
-        border: 3px solid;
-        border-color: grey;
-        border-radius: 15px;
-    }
 
 
     .canvas-container {
@@ -122,13 +119,13 @@
     }
 
         .digital-clock.utc {
-            color: #ff1a1a;
-            text-shadow: 0 0 2px #ff1a1a, 0 0 4px #ff1a1a;
+            color: var(--rotord-time-utc);
+            text-shadow: 0 0 2px var(--rotord-time-utc), 0 0 4px var(--rotord-time-utc);
         }
 
         .digital-clock.local {
-            color: #00ff00;
-            text-shadow: 0 0 2px #00ff00, 0 0 4px #00ff00;
+            color: var(--rotord-time-locale);
+            text-shadow: 0 0 2px var(--rotord-time-locale), 0 0 4px var(--rotord-time-locale);
         }
 
         .digital-clock span {
@@ -161,6 +158,7 @@
    
 </style>
 
+
 <NumericModal/>
 
 <div class="container-fluid mt-2">
@@ -177,14 +175,15 @@
 
         <div class="col-12 col-md-auto">
                       
-            <div class="card mb-1 custom-border bg-dark">
+            <div class="card mb-1 rotord-card" style="background-color: var(rotord-panel-digit-color); background-image:var(--rotord-panel-digit-texture),none">
+                <!--Heure-->
                 <div class="card-body py-2 d-flex justify-content-center align-items-center">
                     <div class="digital-clock color-digit @(utcTime ? "utc" : "local")" @onclick="ToggleUtcTime">
                         @heure
                     </div>
                 </div>
                 
-                
+                <!--Azimut-->
                 <div class="card-body py-2 d-flex justify-content-center align-items-center digital-azimut color-digit @(autoProcess ? "rotate" : azimut > 360 ? "overload" : "standard")" @onclick="OpenNumeric">
                     @azimut°
                     <div class="digital-azimut-destination clignote" style="display:@(autoProcess ? "inline" : "none")">@(result_azimut != 1 ? result_azimut.ToString() + "°" : "stop")</div>
@@ -192,17 +191,18 @@
                 </div>
             </div>
                 
-            <div class="card mb-1 custom-border  @(sombre ? "bg-dark" : "bg-white") ">
-                <small class="text-center fst-italic fw-bold @(sombre ? "text-white" : "text-black")">CCW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Rotation&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CW</small>
+            <!--Rotation-->
+            <div class="card mb-1 rotord-card ">
+                <small class="text-center fst-italic fw-bold">CCW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Rotation&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CW</small>
                 <div class="card-body d-flex py-2 justify-content-center align-items-center gap-4">
                     <img src="@imageCcw" class="clicked-image" @onpointerdown="OnMouseDownLeft" @onpointerup="OnMouseUpLeft" @onpointercancel="OnMouseUpLeft" />
                     <img src="@imageCw" class="clicked-image" @onpointerdown="OnMouseDownRight" @onpointerup="OnMouseUpRight" @onpointercancel="OnMouseUpRight" />
                 </div>               
             </div>
 
-             
-            <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white")">
-                <small class="text-center fst-italic fw-bold @(sombre ? "text-white" : "text-black")">Vitesse</small>
+            <!--Vitesse-->
+            <div class="card mb-1 rotord-card">
+                <small class="text-center fst-italic fw-bold">Vitesse</small>
                 <div class="card-body py-2 d-flex justify-content-between align-items-center w-100" style="visibility:@(rotorSpeed ? "visible" : "hidden")">                  
                     <img src="@imageMoins" class="clicked-image" @onclick="DownSpeed"/>
                     <img src="@imageSpeed" style="height:50px;width:60px;" />
@@ -210,7 +210,8 @@
                 </div>
             </div>
 
-            <div class="card mb-2 custom-border @(sombre ? "bg-dark" : "bg-white")">
+            <!--Menu-->
+            <div class="card mb-2 rotord-card">
                 <div class="card-body py-2 d-flex justify-content-center align-items-center gap-4">                   
                     <img src="@imageQrz" class="clicked-image" style="cursor:pointer;visibility:@(Data.AppConfig.QrzUser != string.Empty && Data.AppConfig.QrzPassword != string.Empty ? "visible" : "hidden")" @onclick='() => Nav.NavigateTo("/qrz")' />
                     <img src="@imageGrid" class="clicked-image" style="cursor:pointer;" @onclick='() => Nav.NavigateTo("/grid")' />
@@ -218,8 +219,8 @@
                 </div>              
             </div>
            
-            <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white")">
-                <small class="text-center fst-italic fw-bold @(sombre ? "text-white" : "text-black")">RoTorD v1.0 &nbsp;&nbsp; &copy; 2026 F1RTD</small>
+            <div class="card mb-1 rotord-card">
+                <small class="text-center fst-italic fw-bold">RoTorD v1.0 &nbsp;&nbsp; &copy; 2026 F1RTD</small>
             </div>
         </div>
        
@@ -246,19 +247,19 @@
     private int result_azimut = -1;
     private bool autoProcess = false;
 
-    private bool sombre = Data.AppConfig.Sombre;
     private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
-    private string imageMap = "";
-    private string backgroud_color = "";
-    
-    private string imageSpeed = "images/speed0.png";
-    private string imageQrz = "images/qrz.png";
-    private string imageGrid = "images/grid.png";
-    private string imageConfig = "images/config.png";
-    private string imagePlus = "images/plus.png";
-    private string imageMoins = "images/moins.png";
-    private string imageCw = "images/cw.png";
-    private string imageCcw = "images/ccw.png";
+
+    private string imageSpeed = $"themes/{Data.AppConfig.Theme}/speed0.png";
+    private string imageQrz = $"/themes/{Data.AppConfig.Theme}/qrz.png";
+    private string imageGrid = $"themes/{Data.AppConfig.Theme}/grid.png";
+    private string imageConfig = $"themes/{Data.AppConfig.Theme}/config.png";
+    private string imagePlus = $"themes/{Data.AppConfig.Theme}/plus.png";
+    private string imageMoins = $"themes/{Data.AppConfig.Theme}/moins.png";
+    private string imageCw = $"themes/{Data.AppConfig.Theme}/cw.png";
+    private string imageCcw = $"themes/{Data.AppConfig.Theme}/ccw.png";
+    private string imageMap = $"themes/{Data.AppConfig.Theme}/worldmap.png";
+    private string CssTheme = $"themes/{Data.AppConfig.Theme}/theme.css";
+
 
     private bool isPressedRotateLeft = false;
     private bool isPressedRotateRight = false;
@@ -267,10 +268,7 @@
     {
         dotNetRef = DotNetObjectReference.Create(this);
         _ = isPressedRotateLeft;
-        _ = isPressedRotateRight;
-        imageMap = sombre ? "images/worldmap_dark.png" : "images/worldmap_light.png";
-        backgroud_color = sombre ? "#000000" : "#FFFFFF";
-        
+        _ = isPressedRotateRight;       
     }
 
 
@@ -292,7 +290,7 @@
                 azimut = azimutService.Azimut;
                 autoProcess = azimutService.DestAzimut != -1;
                 result_azimut = azimutService.DestAzimut;
-                imageSpeed = $"images/speed{azimutService.Speed}.png";
+                imageSpeed = $"themes/{Data.AppConfig.Theme}/speed{azimutService.Speed}.png";
                 _ = JS.InvokeVoidAsync("drawMapPointer", azimut);
                 _ = InvokeAsync(StateHasChanged);
             });

@@ -9,45 +9,36 @@
 
 <style>
     body {
-        body {
-            background-color: @backgroud_color;
-            cursor: @(showMouseCursor ? "default" : "none");
-        }
-
-            body * {
-                cursor: @(showMouseCursor ? "default" : "none") !important;
-            }
-
-    .custom-border {
-        border: 3px solid;
-        border-color: grey;
-        border-radius: 15px;
+        cursor: @(showMouseCursor ? "default" : "none");
     }
+
+    body * {
+        cursor: @(showMouseCursor ? "default" : "none") !important;
+    }    
 </style>
+
+
+<HeadContent>
+    <link rel="stylesheet" href="@_cssTheme" />
+</HeadContent>
 
 <AlphaModal />
 <ConfirmModal @ref="_confirmModal"></ConfirmModal>
 
 <div class="container-fluid mt-2">
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card ">
 
             <div class="card-body d-flex justify-content-center align-items-center">
-
-                <!-- Bloc centré : image + contenu -->
                 <div class="d-flex align-items-center">
-
-                    <!-- Image QRZ -->
                     <div class="me-3">
                         <img src="@_imageGrid" style="width:64px;height:64px;" />
                     </div>
 
-                    <!-- Informations + saisie -->
                     <div>
                         <div class="fw-bold text-center">
                             Grid Locator
-                        </div>
-                       
+                        </div>                    
 
                         <small class="d-block mb-2 text-center">
                             Calcul d'azimut à partir d'un locator
@@ -67,7 +58,7 @@
     </div>
 
     <div class="col-12 col-md-auto" style="display:@(_error == "" && _qraLocator != "" ? " block" : "none")">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card ">
             <div class="card-body d-flex justify-content-center align-items-center">
                 <div class="d-flex align-items-center gap-5">
                     <button class="btn btn-primary btn-lg" @onclick="SetRotor">Azimut @_resultAzimut°</button>
@@ -78,7 +69,7 @@
     </div>
 
     <div class="col-12 col-md-auto" style="display:@(_error != "" ? "block" : "none")">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card ">
             <div class="card-body d-flex justify-content-center align-items-center">
                 <span class="text-muted"><strong><span style="color:red">@_error</span></strong></span>
             </div>
@@ -91,15 +82,14 @@
 
 @code {
   
-    private bool sombre = Data.AppConfig.Sombre;
-    private string backgroud_color = "";
+    private string _cssTheme = $"themes/{Data.AppConfig.Theme}/theme.css";
+    private string _imageGrid =  $"themes/{Data.AppConfig.Theme}/grid.png";
     private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
     private string _qraLocator = "";
     private double _latitude = 0;
     private double _longitude = 0;
     private int _distance = 0;
-    private string _error = "";
-    private string _imageGrid = "";
+    private string _error = "";  
     private int _resultAzimut = 0;
     private int _resultLongPath = 0;
     private ConfirmModal _confirmModal = default!;   
@@ -110,9 +100,7 @@
 
     protected override void OnInitialized()
     {
-        _imageGrid = "images/grid.png";
         _dotNetRef = DotNetObjectReference.Create(this);
-        backgroud_color = sombre ? "#000000" : "#FFFFFF";
     }
     
     private void GetLocator()

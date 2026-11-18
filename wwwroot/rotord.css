@@ -1,0 +1,29 @@
+﻿/* Fond général */
+body {
+    background-color: var(--rotord-background-color);
+    background-image: var(--rotord-background-texture);
+    color: var(--rotord-text);
+}
+
+/* Conteneur principal */
+.rotord-container {
+    background-color: var(--rotord-background);
+    color: var(--rotord-text);
+}
+
+/* Panneaux et cartes */
+.rotord-card {
+    background-color: var(--rotord-panel-color);
+    background-image: var(--rotord-panel-texture, none);
+    background-size: cover;
+    background-position: center;
+    color: var(--rotord-text);
+    border: 3px solid var(--rotord-border);
+    border-radius: 15px;
+}
+
+
+
+
+
+

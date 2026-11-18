@@ -1,5 +1,4 @@
 {
-  "Sombre": true,
   "TimeUtc": false,
   "RotorSpeed": true,
   "RotorAcceleration": false,
@@ -8,13 +7,14 @@
   "MinAdcRotate": 0,
   "MaxAdcRotate": 4096,
   "Locator": "jn27qh",
-  "QrzUser": "",
-  "QrzPassword": "",
+  "QrzUser": "FRTD",
+  "QrzPassword": "sfdf",
   "SerialPortName": "",
   "SerialBaudRate": 9600,
   "SerialParity": 0,
   "SerialDataBits": 8,
   "SerialStopBits": 1,
   "UseVirtualKeyboard": true,
-  "ShowMouseCursor": true
+  "ShowMouseCursor": true,
+  "Theme": "futur"
 }

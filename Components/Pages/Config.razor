@@ -4,31 +4,28 @@
 @using Microsoft.AspNetCore.Hosting
 @inject IWebHostEnvironment Env
 
+
 <PageTitle>Config</PageTitle>
 
 <style>
     body {
-        background-color: @backgroud_color;
         cursor: @(showMouseCursor ? "default" : "none");
     }
 
-        body * {
-            cursor: @(showMouseCursor ? "default" : "none") !important;
-        }
-
-    .custom-border {
-        border: 3px solid;
-        border-color: grey;
-        border-radius: 15px;
-    }
+    body * {
+        cursor: @(showMouseCursor ? "default" : "none") !important;
+    }    
 </style>
 
 
+<HeadContent>
+    <link rel="stylesheet" href="@CssTheme" />
+</HeadContent>
 
 <div class="container-fluid mt-2">
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-center">
                 <div class="d-flex align-items-center gap-4 w-100">
                     <div class="d-flex flex-column justify-content-center">
@@ -42,25 +39,31 @@
         </div>
     </div>
 
+
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-start">
-                        <div class="fw-bold">Thème sombre</div>
-                        <small>Utiliser le thème sombre.</small>
+                        <div class="fw-bold">Théme</div>
+                        <small>Thème graphique</small>
                     </div>
-                    <div class="btn-group ms-auto">
-                        <button class="btn @(!sombre ? "btn-danger" : "btn-outline-secondary")" @onclick="ToggleThemeSombre">OFF</button>
-                        <button class="btn @(sombre ? "btn-success" : "btn-outline-secondary")" @onclick="ToggleThemeSombre">ON</button>
+                    <div class="ms-auto">
+                        <select class="form-select bg-info" @bind="theme" @bind:after="ToggleTheme" style="width:120px;">
+                            @foreach (var x in themes)
+                            {
+                                <option value="@x">@x</option>
+                            }
+                        </select>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+   </div>
+
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-start">
@@ -76,7 +79,7 @@
         </div>
    </div>
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-start">
@@ -94,7 +97,7 @@
 
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-center">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-start">
@@ -111,7 +114,7 @@
     </div>
 
     <div class="col-12 col-md-auto" style="display:@(rotorSpeed ? "block" : "none")">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-center">
@@ -128,7 +131,7 @@
     </div>
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-start">
@@ -144,7 +147,7 @@
     </div>
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-center">
@@ -164,12 +167,12 @@
 
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-center">
                 <div class="d-flex align-items-center gap-4 w-100">
                     <div class="d-flex flex-column justify-content-center">
                         <div class="fw-bold">Calibrage</div>
-                        <smal>Calibrage du controleur.</smal>
+                        <small>Calibrage du controleur.</small>
                     </div>
                     <div class="ms-auto">
                         <button class="btn btn-primary" onclick="window.location.href='/calibrage'">Calibrer</button>
@@ -180,7 +183,7 @@
      </div>
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-center">
                 <div class="d-flex align-items-center gap-4 w-100">
                     <div class="d-flex flex-column justify-content-center">
@@ -199,8 +202,7 @@
 
 
 @code {
-    private bool sombre = Data.AppConfig.Sombre;
-    private string backgroud_color = "";
+
     private int minRotation = Data.AppConfig.MinRotation;
     private int maxRotation = Data.AppConfig.MaxRotation;
     private bool rotorSpeed = Data.AppConfig.RotorSpeed;
@@ -210,18 +212,16 @@
     private string qrzUser = Data.AppConfig.QrzUser;
     private string qrzPassword = Data.AppConfig.QrzPassword;
     private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
+    private List<string> themes = new List<string> ();
+    private string theme = Data.AppConfig.Theme;
+    private string CssTheme = $"themes/{Data.AppConfig.Theme}/theme.css";
 
     protected override void OnInitialized()
     {
-        backgroud_color = sombre ? "#000000" : "#FFFFFF";
+        var chemin = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "themes");
+        themes = Directory.GetDirectories(chemin).Select(Path.GetFileName).ToList();
     }
 
-    private void ToggleThemeSombre()
-    {
-        sombre = !sombre;
-        backgroud_color = sombre ? "#000000" : "#FFFFFF";
-        SaveConfig();
-    }
 
     private void ToggleVirtaulKeyboard()
     {
@@ -265,8 +265,14 @@
         Data.AppConfig.SetLocator(locator);
         Data.AppConfig.SetQrzUser(qrzUser);
         Data.AppConfig.SetQrzPassword(qrzPassword);
-        Data.AppConfig.SetTheme(sombre);
+        Data.AppConfig.SetTheme(theme);
         Data.AppConfig.Save();
+    }
+
+    private void ToggleTheme()
+    {     
+        SaveConfig();
+        Nav.NavigateTo(Nav.Uri, forceLoad: true);
     }
 
 }

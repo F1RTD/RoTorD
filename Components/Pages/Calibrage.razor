@@ -9,25 +9,24 @@
 
 <style>
     body {
-        background-color: @backgroud_color;
         cursor: @(showMouseCursor ? "default" : "none");
     }
 
-        body * {
-            cursor: @(showMouseCursor ? "default" : "none") !important;
-        }
-
-    .custom-border {
-        border: 3px solid;
-        border-color: grey;
-        border-radius: 15px;
-    }
+    body * {
+        cursor: @(showMouseCursor ? "default" : "none") !important;
+    }    
 </style>
+
+
+<HeadContent>
+    <link rel="stylesheet" href="@_cssTheme" />
+</HeadContent>
+
 
 <div class="container-fluid mt-2">
 
      <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-center">
                 <div class="d-flex align-items-center gap-4 w-100">
                     <div class="d-flex flex-column justify-content-center">
@@ -42,7 +41,7 @@
     </div>
     
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-start">
@@ -58,7 +57,7 @@
     </div>
 
      <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-start">
@@ -74,7 +73,7 @@
     </div>
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-start">
@@ -90,7 +89,7 @@
     </div>
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-start">
@@ -106,7 +105,7 @@
     </div>
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-center">
@@ -123,7 +122,7 @@
      </div>
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-center">
@@ -140,7 +139,7 @@
      </div>
 
       <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex align-items-start">
                 <div class="d-flex align-items-start gap-4 w-100">
                     <div class="d-flex flex-column justify-content-center">
@@ -160,8 +159,8 @@
 
 
 @code {
-    private bool sombre = Data.AppConfig.Sombre;
-    private string backgroud_color = "";
+
+    private string _cssTheme = $"themes/{Data.AppConfig.Theme}/theme.css";
     private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
     private HubConnection? hubConnection;
     private int minRotation = AppConfig.MinRotation;
@@ -174,7 +173,6 @@
 
     protected override void OnInitialized()
     {
-        backgroud_color = sombre ? "#000000" : "#FFFFFF";
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

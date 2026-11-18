@@ -8,42 +8,34 @@
 <PageTitle>Qrz</PageTitle>
 
 <style>
-
     body {
-        background-color: @backgroud_color;
         cursor: @(showMouseCursor ? "default" : "none");
     }
 
-        body * {
-            cursor: @(showMouseCursor ? "default" : "none") !important;
-        }
-
-    .custom-border {
-        border: 3px solid;
-        border-color: grey;
-        border-radius: 15px;
-    }
-
+    body * {
+        cursor: @(showMouseCursor ? "default" : "none") !important;
+    }    
 </style>
+
+
+<HeadContent>
+    <link rel="stylesheet" href="@_cssTheme" />
+</HeadContent>
 
 <AlphaModal />
 <ConfirmModal @ref="_confirmModal"></ConfirmModal>
 
 <div class="container-fluid mt-2">
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card ">
 
             <div class="card-body d-flex justify-content-center align-items-center">
-
-                <!-- Bloc centré : image + contenu -->
                 <div class="d-flex align-items-center">
 
-                    <!-- Image QRZ -->
                     <div class="me-3">
-                        <img src="@imageQrz" style="width:64px;height:64px;" />
+                        <img src="@_imageQrz" style="width:64px;height:64px;" />
                     </div>
 
-                    <!-- Informations + saisie -->
                     <div>
                         <div class="fw-bold text-center">
                             Données qrz.com
@@ -68,19 +60,16 @@
 
 
     <div class="col-12 col-md-auto" style="display:@(_qrzCallsign.Qrz != "" ? "bloc" : "none")">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card ">
 
             <div class="card-body d-flex justify-content-center align-items-center">
 
-                <!-- Bloc responsive -->
                 <div class="d-flex flex-column flex-md-row align-items-center">
 
-                    <!-- Image -->
                     <div class="mb-3 mb-md-0 me-md-3">
                         <img src="@_qrzCallsign.Image" style="max-width:200px; max-height:200px; width:auto; height:auto;" />
                     </div>
 
-                    <!-- Informations -->
                     <div>
                         <div>
                             <small>
@@ -136,7 +125,7 @@
 
 
     <div class="col-12 col-md-auto" style="display:@(_qrzCallsign.Qrz != "" ? "bloc" : "none")">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex justify-content-center align-items-center">
                 <div class="d-flex align-items-center gap-5">
                     <button class="btn btn-primary btn-lg" @onclick="SetRotor">Azimut @_resultAzimut°</button>
@@ -147,7 +136,7 @@
     </div>
 
     <div class="col-12 col-md-auto" style="display:@(Data.QrzApi.Session.Error != "" ? "block" : "none")">
-        <div class="card mb-1 custom-border @(sombre ? "bg-dark" : "bg-white") @(sombre ? "text-white" : "text-dark")">
+        <div class="card mb-1 rotord-card">
             <div class="card-body d-flex justify-content-center align-items-center">
                 <span class="text-muted"><strong><span style="color:red">@Data.QrzApi.Session.Error</span></strong></span>
             </div>
@@ -161,9 +150,10 @@
 
 @code {
 
-    private bool sombre = Data.AppConfig.Sombre;
-    private string backgroud_color = "";
+
     private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
+    private string _cssTheme = $"themes/{Data.AppConfig.Theme}/theme.css";
+    private string _imageQrz=  $"themes/{Data.AppConfig.Theme}/grid.png";
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
     private DotNetObjectReference<Qrz> _dotNetRef = default!;
@@ -171,18 +161,17 @@
     private Data.QrzApi.QrzCallsign _qrzCallsign = new();
     private int _resultAzimut = 0;
     private int _resultLongPath = 0;
-    private string imageQrz = "";
+
 
     protected override void OnInitialized()
     {
-        backgroud_color = sombre ? "#000000" : "#FFFFFF";
+
     }
 
     protected override async Task OnInitializedAsync()
     {
         _dotNetRef = DotNetObjectReference.Create(this);
         Data.QrzApi.Session.Error = "";
-        imageQrz = "images/qrz.png";
 
         if (Data.QrzApi.Session.SubExp <= DateTime.UtcNow)
         {

@@ -1,0 +1,26 @@
+﻿/* =========================================
+   RoTorD - Thème standard
+   ========================================= */
+
+:root {
+    /*le fond**/
+    --rotord-background-color: #ffffff; /*fond global (blanc)*/
+    --rotord-background-texture: url('/themes/ancien/background-texture.jpg');
+    /*les card*/
+    --rotord-panel-color: dimgrey;
+    --rotord-panel-texture: url('/themes/ancien/panel-texture.jpg');
+    --rotord-border: grey; /*bordure des cards (orange)*/
+    --rotord-text: #000000; /*text dans les card (noir)*/
+    /*Afficheur digit*/
+    --rotord-panel-digit-color: #1e1d1d; /*fond du panel affichage digit (gris foncé)*/
+    --rotord-panel-digit-texture: url('/themes/ancien/panel-digit-texture.jpg');
+    --rotord-time-utc: #ff0000; /*heure utc*/
+    --rotord-time-locale: #00ff21; /*heure local (vert)*/
+    --rotord-azimut: #ffd800; /*Azimut (jaune vif)*/
+    --rotord-azimut-overlap: #ff0000; /*Azimut en overlap (rouge)*/
+    --rotord-azimut-move: #ff6a00; /*azimut pendant la rotation (orange)*/
+    --rotord-azimut-destination: #00ffff; /*azimut clignotant de destination (bleu clair)*/
+    --rotord-azimut-unoverlap: #ffd800; /*azimut overlap - 360 (jaune)*/
+}
+
+
