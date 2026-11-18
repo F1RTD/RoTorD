@@ -1,7 +1,6 @@
 ﻿/* Fond général */
 body {
     background-color: var(--rotord-background-color);
-    background-image: var(--rotord-background-texture);
     color: var(--rotord-text);
 }
 
@@ -14,7 +13,6 @@ body {
 /* Panneaux et cartes */
 .rotord-card {
     background-color: var(--rotord-panel-color);
-    background-image: var(--rotord-panel-texture, none);
     background-size: cover;
     background-position: center;
     color: var(--rotord-text);

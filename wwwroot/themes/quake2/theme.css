@@ -1,0 +1,21 @@
+/* RoTorD — STROGG / industrial sci-fi (Quake II-inspired) */
+:root {
+    --rotord-background-color: #181915;
+    --rotord-panel-color: #2b2923;
+    --rotord-border: #a0581b;
+    --rotord-text: #e3d6b5;
+    --rotord-panel-digit-color: #090f0b;
+    --rotord-time-utc: #ff9852;
+    --rotord-time-locale: #a3f58c;
+    --rotord-azimut: #ffb14d;
+    --rotord-azimut-overlap: #ff3030;
+    --rotord-azimut-move: #ff941f;
+    --rotord-azimut-destination: #00f0ff;
+    --rotord-azimut-unoverlap: #ffe34f;
+    --rotord-map-label: #d2e7a8;
+    --rotord-map-graticule: #759f78;
+    --rotord-needle-color-start: #FFAA00;
+    --rotord-needle-color-end: #B83A00;
+    --rotord-needle-width: 4;
+    --rotord-needle-length-percent: 75;
+}

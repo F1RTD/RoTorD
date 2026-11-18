@@ -14,11 +14,16 @@
 <style>
 
     body {
+        background-image: url('/themes/@Data.AppConfig.Theme/background-texture.jpg'),none;
         cursor: @(showMouseCursor ? "default" : "none");
     }
 
     body * {
-        ursor: @(showMouseCursor ? "default" : "none") !important;
+        cursor: @(showMouseCursor ? "default" : "none") !important;
+    }
+
+    .rotord-card {
+        background-image: url('/themes/@Data.AppConfig.Theme/panel-texture.jpg'),none;
     }
 
     /* Style de l'afficheur d'azimut */
@@ -175,7 +180,7 @@
 
         <div class="col-12 col-md-auto">
                       
-            <div class="card mb-1 rotord-card" style="background-color: var(rotord-panel-digit-color); background-image:var(--rotord-panel-digit-texture),none">
+            <div class="card mb-1 rotord-card" style="background-color: var(rotord-panel-digit-color); background-image:url('/themes/@Data.AppConfig.Theme/panel-digit-texture.jpg'),none;">
                 <!--Heure-->
                 <div class="card-body py-2 d-flex justify-content-center align-items-center">
                     <div class="digital-clock color-digit @(utcTime ? "utc" : "local")" @onclick="ToggleUtcTime">
@@ -540,6 +545,7 @@
 
     function animatePointer() {
 
+
         // Calcul du plus court chemin angulaire
         let diff = ((targetAzimut - currentAzimut + 540) % 360) - 180;
 
@@ -566,11 +572,19 @@
 
         const cnm = document.getElementById("canvasMap");
         const cnv = document.getElementById("canvasAig");
+        const style = getComputedStyle(document.documentElement);
 
         if (!cnm || !cnv) return;
 
         let sizebase = cnm.width / 2;
-        let sizepointer = sizebase - 10;
+        let needlePercent = parseFloat(style.getPropertyValue("--rotord-needle-length-percent"));
+        if (Number.isNaN(needlePercent)) {needlePercent = 90;}
+        let sizepointer = sizebase * needlePercent / 100;
+        
+        let widthpointer = parseFloat(style.getPropertyValue("--rotord-needle-width"));
+        if (Number.isNaN(widthpointer)) {widthpointer = 8;}
+        
+
         let ctx = cnv.getContext("2d");
 
         let angle = 90 - azimut;
@@ -591,7 +605,7 @@
         ctx.shadowOffsetX = 1;
         ctx.shadowOffsetY = 1;
         ctx.strokeStyle = "rgba(100,100,100,0.6)";
-        ctx.lineWidth = 8;
+        ctx.lineWidth = widthpointer;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(sizebase, sizebase);
@@ -606,7 +620,7 @@
         ctx.shadowOffsetX = 1;
         ctx.shadowOffsetY = 1;
         ctx.strokeStyle = "black";
-        ctx.lineWidth = 8;
+        ctx.lineWidth = widthpointer ;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(sizebase, sizebase);
@@ -614,17 +628,21 @@
         ctx.stroke();
         ctx.restore();
 
-        // Aiguille rouge avec dégradé
+        // Aiguille  avec dégradé
         let grad = ctx.createLinearGradient(
             sizebase, sizebase, tipX, tipY
         );
 
-        grad.addColorStop(0, "#FF0000");
-        grad.addColorStop(1, "#AF0000");
+        
+        const colorStart = style.getPropertyValue("--rotord-needle-color-start").trim() || "#FF0000";
+        const colorEnd = style.getPropertyValue("--rotord-needle-color-end").trim() || "#AF0000";
+
+        grad.addColorStop(0, colorStart);
+        grad.addColorStop(1, colorEnd);
 
         ctx.save();
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 8;
+        ctx.lineWidth = widthpointer;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(sizebase, sizebase);
