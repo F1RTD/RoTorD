@@ -14,20 +14,19 @@ namespace RoTorD.Services
     public class AzimutService : BackgroundService , IAzimutService 
     {
 
-        private readonly IHubContext<DataHub> _hub;
-        
+        private readonly IHubContext<DataHub> _hub;       
         private int _pinRotateRight = 5;
         private int _pinRotateLeft = 6;
         private GpioController? _gpio;
         private Mcp3202? _adc;
         private SpiDevice? _spi;
         private PwmChannel? _pwm;
-        private int _rampe = 5; //acc/dec tous les 
-
+        private int _rampe = 5; 
         private int _azimut { get; set; } = 0;
         private int _adcAzimut { get; set; } = 0;
         private int _speed { get; set; } = 1;
         private int _destAzimut { get; set; } = -1;
+        private readonly AdcFilter _adcFilter = new();
 
 
         public int Azimut => _azimut;        
@@ -35,9 +34,7 @@ namespace RoTorD.Services
         public int Speed => _speed;
         public int DestAzimut => _destAzimut;
 
-        private readonly AdcFilter _adcFilter = new();
-
-
+        
         public AzimutService(IHubContext<DataHub> hub)
         {
             try
@@ -93,11 +90,8 @@ namespace RoTorD.Services
             }
         }
 
-
-
         public async Task RotateToMin()
-        {
-            
+        {          
             _speed = 1;
             _pwm?.DutyCycle = 0;
             RotateLeft();
@@ -136,11 +130,6 @@ namespace RoTorD.Services
             AppConfig.Save();
         }
 
-
-        /// <summary>
-        /// Retourne l'angle pour detination dans l'overlap si overlap existe sinon destination_azimut
-        /// </summary>
-        /// <param name="destination_azimut">Azimut de destination</param>
         public int Get_WithOverlap(int destination_azimut)
         {
             if (AppConfig.MaxRotation > 360) //controle l'existance de l'overlap
@@ -153,81 +142,44 @@ namespace RoTorD.Services
             return destination_azimut;
         }
 
-        /// <summary>
-        /// Augmente la vitesse de 1 (+25%)
-        /// </summary>
         public void SetSpeed(int speed)
         {
             _pwm?.DutyCycle = ((speed - 1) * 25) / 100.0;
         }
 
-        /// <summary>
-        /// Augmente la vitesse de 1 (+25%)
-        /// </summary>
         public void UpSpeed()
         {
             _speed = _speed < 5 ? _speed + 1 : 5;
             _pwm?.DutyCycle = ((_speed - 1) * 25) / 100.0;
         }
 
-
-        /// <summary>
-        /// /Diminu la vitesse de 1 (-25%)
-        /// </summary>
         public void DownSpeed()
         {
             _speed = _speed > 1 ? _speed - 1 : 1;
             _pwm?.DutyCycle = ((_speed - 1) * 25) / 100.0;
         }
 
-
-        /// <summary>
-        /// Active la rotation a droite
-        /// </summary>
         public void RotateRight()
-        {
-            
+        {          
             Console.WriteLine($"RotateRight - Azimut: {_azimut}  DestAzimut: {_destAzimut}");   
             _gpio?.Write(_pinRotateLeft, PinValue.Low);
             _gpio?.Write(_pinRotateRight, PinValue.High);
-            if (_azimut >= AppConfig.MaxRotation)
-            {
-                //RotateStop();
-            }
         }
 
-        /// <summary>
-        /// Active la rotation a gauche
-        /// </summary>
         public void RotateLeft()
         {
             Console.WriteLine($"RotateLeft - Azimut: {_azimut}  DestAzimut: {_destAzimut}");
-
             _gpio?.Write(_pinRotateRight, PinValue.Low);
             _gpio?.Write(_pinRotateLeft, PinValue.High);
-            if (_azimut <= AppConfig.MinRotation)
-            {
-                //RotateStop();
-            }
         }
 
-        /// <summary>
-        /// Stop la rotation
-        /// </summary>
         public void RotateStop()
         {
             Console.WriteLine($"RotateStop - Azimut: {_azimut}  DestAzimut: {_destAzimut}");
-            /*deceleration
-            while (_speed > 1)
-            {
-                _speed -= 1;
-                await Task.Delay(500);
-            } */
             _gpio?.Write(_pinRotateRight, PinValue.Low);
             _gpio?.Write(_pinRotateLeft, PinValue.Low);
             _destAzimut = -1;
         }
-
 
         public async Task RotateTo(int destAzimut)
         {      
@@ -261,7 +213,6 @@ namespace RoTorD.Services
             RotateStop();
         }
 
-
         private void SetSpeed(int travelled, int remaining)
         {          
             _speed = (int)Math.Min(Math.Min(travelled / _rampe + 1, remaining / _rampe + 1), 5);
@@ -281,11 +232,9 @@ namespace RoTorD.Services
 
             private const double AlphaMoving = 0.50;
             private const double AlphaStill = 0.10;
-
-            // ADC : 9 points par degré
-            private const int MovementStartThreshold = 18; //  2°
-            private const int MovementStopThreshold = 6;   // 0,7°
-            private const int OutputThreshold = 2; //  0,22°
+            private const int MovementStartThreshold = 18;
+            private const int MovementStopThreshold = 6; 
+            private const int OutputThreshold = 2; 
 
             public int Filter(int raw)
             {
@@ -296,13 +245,12 @@ namespace RoTorD.Services
                     _filtered = raw;
                     _output = raw;
                     _initialized = true;
-
                     return raw;
                 }
 
                 double delta = Math.Abs(raw - _filtered);
 
-                // Détection du mouvement avec hystérésis
+                //detection du mouvement avec hystérésis
                 if (!_moving && delta >= MovementStartThreshold)
                 {
                     _moving = true;
@@ -312,7 +260,7 @@ namespace RoTorD.Services
                     _moving = false;
                 }
 
-                // Filtrage adaptatif
+                //filtrage adaptatif
                 double alpha = _moving
                     ? AlphaMoving
                     : AlphaStill;
@@ -322,7 +270,7 @@ namespace RoTorD.Services
 
                 int newOutput = (int)Math.Round(_filtered);
 
-                // Zone morte en sortie
+                //zone morte en sortie
                 if (Math.Abs(newOutput - _output) >= OutputThreshold)
                 {
                     _output = newOutput;

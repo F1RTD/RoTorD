@@ -1,27 +1,17 @@
-/* RoTorD — APOCALYPSE / Futuristic HUD
-   Variables aligned with the standard RoTorD theme contract. */
+/* RoTorD — theme apocalypse */
 :root {
-    /* Global background */
     --rotord-background-color: #07121c;
-    /* Cards */
     --rotord-panel-color: #1b2a36;
-    --rotord-border: #00a9c2;
+    --rotord-panel-border: #00a9c2;
     --rotord-text: #d9edf2;
-    /* Map accents */
-    --rotord-map-label: #d8f7ff;
-    --rotord-map-graticule: #83d9eb;
-    /* Digital display */
     --rotord-panel-digit-color: #02080d;
     --rotord-time-utc: #ff5b65;
     --rotord-time-locale: #55f0a4;
     --rotord-azimut: #ffd45c;
-    /* Azimuth state indicators — semantic colors preserved */
     --rotord-azimut-overlap: #ff303b;
     --rotord-azimut-move: #ff941f;
     --rotord-azimut-destination: #00f0ff;
     --rotord-azimut-unoverlap: #ffe34f;
-
-    /*aiguille*/
     --rotord-needle-color-start: #FFAA00;
     --rotord-needle-color-end: #B83A00;
     --rotord-needle-length-percent: 85;

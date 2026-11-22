@@ -16,8 +16,9 @@ body {
     background-size: cover;
     background-position: center;
     color: var(--rotord-text);
-    border: 3px solid var(--rotord-border);
+    border: 3px solid var(--rotord-panel-border);
     border-radius: 15px;
+    box-shadow: var(--rotord-border-shadow,none);
 }
 
 

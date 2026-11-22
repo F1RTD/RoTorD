@@ -7,7 +7,7 @@
 @inject IAzimutService azimutService
 
 <HeadContent>
-    <link rel="stylesheet" href="@CssTheme" />
+    <link rel="stylesheet" href="@_cssTheme" />
 </HeadContent>
 
 
@@ -15,11 +15,11 @@
 
     body {
         background-image: url('/themes/@Data.AppConfig.Theme/background-texture.jpg'),none;
-        cursor: @(showMouseCursor ? "default" : "none");
+        cursor: @(_showMouseCursor ? "default" : "none");
     }
 
     body * {
-        cursor: @(showMouseCursor ? "default" : "none") !important;
+        cursor: @(_showMouseCursor ? "default" : "none") !important;
     }
 
     .rotord-card {
@@ -32,7 +32,7 @@
         border-style: none;    
         font-family: '7SEG', monospace;
         font-size: 2.0rem;
-        padding: 5px 1;
+        padding: 5px;
         letter-spacing: 3px;
         text-align: center;
         text-shadow: 0 0 2px, 0 0 4px;
@@ -117,10 +117,9 @@
         border-style: none;
         font-family: '7SEG', monospace;
         font-size: 1.5rem;
-        padding: 5px 1;
+        padding: 5px;
         letter-spacing: 0px;
-        text-align: center;
-        
+        text-align: center;       
     }
 
         .digital-clock.utc {
@@ -183,16 +182,16 @@
             <div class="card mb-1 rotord-card" style="background-color: var(rotord-panel-digit-color); background-image:url('/themes/@Data.AppConfig.Theme/panel-digit-texture.jpg'),none;">
                 <!--Heure-->
                 <div class="card-body py-2 d-flex justify-content-center align-items-center">
-                    <div class="digital-clock color-digit @(utcTime ? "utc" : "local")" @onclick="ToggleUtcTime">
-                        @heure
+                    <div class="digital-clock color-digit @(_utcTime ? "utc" : "local")" @onclick="ToggleUtcTime">
+                        @_heure
                     </div>
                 </div>
                 
                 <!--Azimut-->
-                <div class="card-body py-2 d-flex justify-content-center align-items-center digital-azimut color-digit @(autoProcess ? "rotate" : azimut > 360 ? "overload" : "standard")" @onclick="OpenNumeric">
-                    @azimut°
-                    <div class="digital-azimut-destination clignote" style="display:@(autoProcess ? "inline" : "none")">@(result_azimut != 1 ? result_azimut.ToString() + "°" : "stop")</div>
-                    <div class="digital-azimut-overload-mini" style="display:@(autoProcess ? "none" : azimut < 361 ? "none" : "inline")">@(azimut - 360)°</div>
+                <div class="card-body py-2 d-flex justify-content-center align-items-center digital-azimut color-digit @(_autoProcess ? "rotate" : _azimut > 360 ? "overload" : "standard")" @onclick="OpenNumeric">
+                    @_azimut°
+                    <div class="digital-azimut-destination clignote" style="display:@(_autoProcess ? "inline" : "none")">@(_result_azimut != 1 ? _result_azimut.ToString() + "°" : "stop")</div>
+                    <div class="digital-azimut-overload-mini" style="display:@(_autoProcess ? "none" : _azimut < 361 ? "none" : "inline")">@(_azimut - 360)°</div>
                 </div>
             </div>
                 
@@ -200,32 +199,32 @@
             <div class="card mb-1 rotord-card ">
                 <small class="text-center fst-italic fw-bold">CCW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Rotation&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CW</small>
                 <div class="card-body d-flex py-2 justify-content-center align-items-center gap-4">
-                    <img src="@imageCcw" class="clicked-image" @onpointerdown="OnMouseDownLeft" @onpointerup="OnMouseUpLeft" @onpointercancel="OnMouseUpLeft" />
-                    <img src="@imageCw" class="clicked-image" @onpointerdown="OnMouseDownRight" @onpointerup="OnMouseUpRight" @onpointercancel="OnMouseUpRight" />
+                    <img src="@_imageCcw" class="clicked-image" @onpointerdown="OnMouseDownLeft" @onpointerup="OnMouseUpLeft" @onpointercancel="OnMouseUpLeft" />
+                    <img src="@_imageCw" class="clicked-image" @onpointerdown="OnMouseDownRight" @onpointerup="OnMouseUpRight" @onpointercancel="OnMouseUpRight" />
                 </div>               
             </div>
 
             <!--Vitesse-->
             <div class="card mb-1 rotord-card">
                 <small class="text-center fst-italic fw-bold">Vitesse</small>
-                <div class="card-body py-2 d-flex justify-content-between align-items-center w-100" style="visibility:@(rotorSpeed ? "visible" : "hidden")">                  
-                    <img src="@imageMoins" class="clicked-image" @onclick="DownSpeed"/>
-                    <img src="@imageSpeed" style="height:50px;width:60px;" />
-                    <img src="@imagePlus" class="clicked-image" @onclick="UpSpeed"/>                                       
+                <div class="card-body py-2 d-flex justify-content-between align-items-center w-100" style="visibility:@(_rotorSpeed ? "visible" : "hidden")">                  
+                    <img src="@_imageMoins" class="clicked-image" @onclick="DownSpeed"/>
+                    <img src="@_imageSpeed" style="height:50px;width:60px;" />
+                    <img src="@_imagePlus" class="clicked-image" @onclick="UpSpeed"/>                                       
                 </div>
             </div>
 
             <!--Menu-->
             <div class="card mb-2 rotord-card">
                 <div class="card-body py-2 d-flex justify-content-center align-items-center gap-4">                   
-                    <img src="@imageQrz" class="clicked-image" style="cursor:pointer;visibility:@(Data.AppConfig.QrzUser != string.Empty && Data.AppConfig.QrzPassword != string.Empty ? "visible" : "hidden")" @onclick='() => Nav.NavigateTo("/qrz")' />
-                    <img src="@imageGrid" class="clicked-image" style="cursor:pointer;" @onclick='() => Nav.NavigateTo("/grid")' />
-                    <img src="@imageConfig" class="clicked-image" style="cursor:pointer;" @onclick='() => Nav.NavigateTo("/config")' alt="Config" title="Config" />
+                    <img src="@_imageQrz" class="clicked-image" style="cursor:pointer;visibility:@(Data.AppConfig.QrzUser != string.Empty && Data.AppConfig.QrzPassword != string.Empty ? "visible" : "hidden")" @onclick='() => Nav.NavigateTo("/qrz")' />
+                    <img src="@_imageGrid" class="clicked-image" style="cursor:pointer;" @onclick='() => Nav.NavigateTo("/grid")'/>
+                    <img src="@_imageConfig" class="clicked-image" style="cursor:pointer;" @onclick='() => Nav.NavigateTo("/config")' alt="Config" title="Config"/>
                 </div>              
             </div>
            
             <div class="card mb-1 rotord-card">
-                <small class="text-center fst-italic fw-bold">RoTorD v1.0 &nbsp;&nbsp; &copy; 2026 F1RTD</small>
+                <small class="text-center fst-italic fw-bold">RoTorD v1.0.0 &nbsp;&nbsp; &copy; 2026 F1RTD</small>
             </div>
         </div>
        
@@ -236,44 +235,44 @@
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
     private DotNetObjectReference<Map> dotNetRef = default!;
-
-    private HubConnection? hubConnection;
-
+    private HubConnection? _hubConnection;
     private ElementReference canvasMap;
     private ElementReference canvasAig;
-
-    private bool utcTime = Data.AppConfig.TimeUtc;
-    private bool rotorSpeed = Data.AppConfig.RotorSpeed;
-    private bool autoSpeed = Data.AppConfig.RotorAcceleration;
-
-    private string heure = "00:00:00:";
-    private double zoom = 1;
-    private int azimut = 0;
-    private int result_azimut = -1;
-    private bool autoProcess = false;
-
-    private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
-
-    private string imageSpeed = $"themes/{Data.AppConfig.Theme}/speed0.png";
-    private string imageQrz = $"/themes/{Data.AppConfig.Theme}/qrz.png";
-    private string imageGrid = $"themes/{Data.AppConfig.Theme}/grid.png";
-    private string imageConfig = $"themes/{Data.AppConfig.Theme}/config.png";
-    private string imagePlus = $"themes/{Data.AppConfig.Theme}/plus.png";
-    private string imageMoins = $"themes/{Data.AppConfig.Theme}/moins.png";
-    private string imageCw = $"themes/{Data.AppConfig.Theme}/cw.png";
-    private string imageCcw = $"themes/{Data.AppConfig.Theme}/ccw.png";
-    private string imageMap = $"themes/{Data.AppConfig.Theme}/worldmap.png";
-    private string CssTheme = $"themes/{Data.AppConfig.Theme}/theme.css";
-
-
-    private bool isPressedRotateLeft = false;
-    private bool isPressedRotateRight = false;
+    private bool _utcTime = Data.AppConfig.TimeUtc;
+    private bool _rotorSpeed = Data.AppConfig.RotorSpeed;
+    private bool _autoSpeed = Data.AppConfig.RotorAcceleration;
+    private bool _autoProcess = false;
+    private string _heure = "00:00:00:";
+    private double _zoom = 1;
+    private int _azimut = 0;
+    private int _result_azimut = -1;
+    private bool _showMouseCursor = Data.AppConfig.ShowMouseCursor;
+    private string _imageSpeed = $"themes/{Data.AppConfig.Theme}/speed0.png";
+    private string _imageQrz = $"/themes/{Data.AppConfig.Theme}/qrz.png";
+    private string _imageGrid = $"themes/{Data.AppConfig.Theme}/grid.png";
+    private string _imageConfig = $"themes/{Data.AppConfig.Theme}/config.png";
+    private string _imagePlus = $"themes/{Data.AppConfig.Theme}/plus.png";
+    private string _imageMoins = $"themes/{Data.AppConfig.Theme}/moins.png";
+    private string _imageCw = $"themes/{Data.AppConfig.Theme}/cw.png";
+    private string _imageCcw = $"themes/{Data.AppConfig.Theme}/ccw.png";
+    private string _imageMap = $"themes/{Data.AppConfig.Theme}/worldmap.png";
+    private string _cssTheme = $"themes/{Data.AppConfig.Theme}/theme.css";
+    private bool _isPressedRotateLeft = false;
+    private bool _isPressedRotateRight = false;
 
     protected override void OnInitialized()
     {
         dotNetRef = DotNetObjectReference.Create(this);
-        _ = isPressedRotateLeft;
-        _ = isPressedRotateRight;       
+        _ = _isPressedRotateLeft;
+        _ = _isPressedRotateRight;       
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hubConnection is not null)
+        {
+            await _hubConnection.DisposeAsync();
+        }
     }
 
 
@@ -281,33 +280,33 @@
     {
         if (firstRender)
         {           
-            await JS.InvokeVoidAsync("initCanvas", imageMap, 1);
+            await JS.InvokeVoidAsync("initCanvas", _imageMap, 1);
 
-            hubConnection = new
+            _hubConnection = new
             HubConnectionBuilder()
                 .WithUrl(Nav.ToAbsoluteUri("/datahub"))
                 .WithAutomaticReconnect()
                 .Build();
 
-            hubConnection.On("AzimuService", async () =>
+            _hubConnection.On("AzimuService", async () =>
             {
-                heure = !utcTime ? DateTime.Now.ToString("HH: mm: ss") : DateTime.UtcNow.ToString("HH: mm: ss");
-                azimut = azimutService.Azimut;
-                autoProcess = azimutService.DestAzimut != -1;
-                result_azimut = azimutService.DestAzimut;
-                imageSpeed = $"themes/{Data.AppConfig.Theme}/speed{azimutService.Speed}.png";
-                _ = JS.InvokeVoidAsync("drawMapPointer", azimut);
+                _heure = !_utcTime ? DateTime.Now.ToString("HH: mm: ss") : DateTime.UtcNow.ToString("HH: mm: ss");
+                _azimut = azimutService.Azimut;
+                _autoProcess = azimutService.DestAzimut != -1;
+                _result_azimut = azimutService.DestAzimut;
+                _imageSpeed = $"themes/{Data.AppConfig.Theme}/speed{azimutService.Speed}.png";
+                _ = JS.InvokeVoidAsync("drawMapPointer", _azimut);
                 _ = InvokeAsync(StateHasChanged);
             });
 
-            await hubConnection.StartAsync();                    
+            await _hubConnection.StartAsync();                    
         }   
     }
 
     private void ToggleUtcTime()
     {
-        utcTime = !utcTime;
-        Data.AppConfig.SetTimeUtc(utcTime);
+        _utcTime = !_utcTime;
+        Data.AppConfig.SetTimeUtc(_utcTime);
         Data.AppConfig.Save();
     }
 
@@ -315,25 +314,25 @@
 
     private void OnMouseDownLeft(MouseEventArgs e)
     {
-        isPressedRotateLeft = true;
+        _isPressedRotateLeft = true;
         azimutService.RotateLeft();
     }
 
     private void OnMouseUpLeft(MouseEventArgs e)
     {
-        isPressedRotateLeft = false;
+        _isPressedRotateLeft = false;
         azimutService.RotateStop();
     }
 
     private void OnMouseDownRight(MouseEventArgs e)
     {
-        isPressedRotateRight = true;
+        _isPressedRotateRight = true;
         azimutService.RotateRight();
     }
 
     private void OnMouseUpRight(MouseEventArgs e)
     {
-        isPressedRotateRight = false;
+        _isPressedRotateRight = false;
         azimutService.RotateStop();
     }
 
@@ -345,7 +344,7 @@
 
     public async Task OpenNumeric()
     {
-        if (autoProcess)
+        if (_autoProcess)
         {
             azimutService.RotateStop();
             return;
@@ -366,8 +365,8 @@
     [JSInvokable]
     public async void NumericModalResult(int value)
     {
-        result_azimut = value;
-        await azimutService.RotateTo(result_azimut);
+        _result_azimut = value;
+        await azimutService.RotateTo(_result_azimut);
     }
 
     #endregion
@@ -393,13 +392,13 @@
     {
         if (e.DeltaY > 0)
         {
-            zoom = zoom < 10 ? zoom + 0.5 : zoom;
+            _zoom = _zoom < 10 ? _zoom + 0.5 : _zoom;
         }
         else
         {
-            zoom = zoom > 1 ? zoom - 0.5 : zoom;
+            _zoom = _zoom > 1 ? _zoom - 0.5 : _zoom;
         }
-        await JS.InvokeVoidAsync("initCanvas", imageMap, zoom);
+        await JS.InvokeVoidAsync("initCanvas", _imageMap, _zoom);
     }
 
     #endregion
@@ -450,80 +449,7 @@
         resizeCanvas();
     };
 
-
-
-    /*
-    window.drawMapPointer = (azimut) => {
-        const cnm = document.getElementById("canvasMap");
-        const cnv = document.getElementById("canvasAig");
-        let sizebase = cnm.width / 2;
-        let sizepointer = sizebase - 10;
-        let ctx = cnv.getContext("2d");
-
-        azimut = 90 - parseInt(azimut);
-        let rad = (azimut * Math.PI) / 180;
-
-        // Coordonnées du tip et du contrepoids
-        let tipX = sizebase + sizepointer * Math.cos(rad);
-        let tipY = sizebase - sizepointer * Math.sin(rad);
-        let backX = sizebase - sizepointer * 1 * Math.cos(rad);
-        let backY = sizebase + sizepointer * 1 * Math.sin(rad);
-
-        // Effacer le canvas
-        ctx.clearRect(0, 0, cnv.width, cnv.height);
-
-        // --- Contrepoids gris semi-transparent avec ombre ---
-        ctx.save();
-        ctx.shadowColor = "rgba(0,0,0,0.3)";
-        ctx.shadowBlur = 4;
-        ctx.shadowOffsetX = 1;
-        ctx.shadowOffsetY = 1;
-        ctx.strokeStyle = "rgba(100,100,100,0.6)";
-        ctx.lineWidth = 8;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(sizebase, sizebase);
-        ctx.lineTo(backX, backY);
-        ctx.stroke();
-        ctx.restore();     
-
-        // --- Aiguille rouge avec dégradé et liseré noir ---
-        let grad = ctx.createLinearGradient(sizebase, sizebase, tipX, tipY);
-        grad.addColorStop(0, "#FF0000"); // base foncée
-        grad.addColorStop(1, "#AF0000"); // pointe vive
-
-        ctx.save();
-        ctx.shadowColor = "rgba(0,0,0,0.4)";
-        ctx.shadowBlur = 4;
-        ctx.shadowOffsetX = 1;
-        ctx.shadowOffsetY = 1;
-        ctx.strokeStyle = "black"; // liseré
-        ctx.lineWidth = 8;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(sizebase, sizebase);
-        ctx.lineTo(tipX, tipY);
-        ctx.stroke();
-        ctx.restore();
-
-        // Dessin du dégradé rouge au-dessus
-        ctx.save();
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 8;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(sizebase, sizebase);
-        ctx.lineTo(tipX, tipY);
-        ctx.stroke();
-        ctx.restore();
-
-        // --- Cercle central noir ---
-        ctx.beginPath();
-        ctx.arc(sizebase, sizebase, 5, 0, 2 * Math.PI);
-        ctx.fillStyle = "red";
-        ctx.fill();
-    };*/
-
+  
 
     //smooth aiguille
     let currentAzimut = null;
@@ -655,8 +581,6 @@
         ctx.arc(sizebase, sizebase, 5, 0, 2 * Math.PI);
         ctx.fillStyle = "red";
         ctx.fill();
-    }
-    
-    
+    }  
 
 </script>

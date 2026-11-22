@@ -27,12 +27,12 @@ namespace RoTorD.Data
                 }
                 else
                 {
-                    //Invalid QRZ API response);
+                    //echec reponse api qrz
                 }
             }
             catch
             {
-                //Failed to get QRZ session key
+                //echec key qrz
             }
         }
 
@@ -86,12 +86,12 @@ namespace RoTorD.Data
                 }
                 else
                 {
-                    //Invalid QRZ API response
+                    //reponse invalide de l'api qrz
                 }
             }
             catch 
             {
-                //Failed to get QRZ session key
+                //echech session qrz
             }
             return qc;
 

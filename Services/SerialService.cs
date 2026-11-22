@@ -17,8 +17,7 @@ namespace RoTorD.Services
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-        {
-          
+        {         
             while (!stoppingToken.IsCancellationRequested)
             {
                 try
@@ -30,7 +29,7 @@ namespace RoTorD.Services
                 }
                 catch (OperationCanceledException)
                 {
-                    break; // arrêt immédiat propre
+                    break; 
                 }
                 finally
                 {
@@ -59,12 +58,14 @@ namespace RoTorD.Services
         private void OpenPort()
         {
             if (AppConfig.SerialPortName == string.Empty)
-            {               
+            {
                 return;
             }
 
             if (IsConnected)
-                return;
+            { 
+                return; 
+            }
 
             _port = new SerialPort(
                 AppConfig.SerialPortName,
@@ -91,7 +92,7 @@ namespace RoTorD.Services
             }
             catch
             {
-               // _logger.LogError(ex, "Erreur fermeture port");
+               //Erreur fermeture port
             }
         }
 
@@ -171,9 +172,7 @@ namespace RoTorD.Services
                     }
                     break;
             }
-
-
-               
+             
             return null; 
         }
     }
