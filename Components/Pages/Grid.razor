@@ -92,7 +92,7 @@
 
 
 @code {
-  
+
     private string _cssTheme = $"themes/{Data.AppConfig.Theme}/theme.css";
     private string _imageGrid =  $"themes/{Data.AppConfig.Theme}/grid.png";
     private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
@@ -107,13 +107,13 @@
     private DotNetObjectReference<Grid> _dotNetRef = default!;
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
-    
+
 
     protected override void OnInitialized()
     {
         _dotNetRef = DotNetObjectReference.Create(this);
     }
-    
+
     private void GetLocator()
     {
 
@@ -128,7 +128,7 @@
         _resultAzimut = (int)az;
         _resultLongPath = (_resultAzimut + 180) % 360;
     }
-    
+
 
     #region "AlphaModal"
 
@@ -138,7 +138,7 @@
         {
             return;
         }
-        
+
         var options = new
         {
             title = "LOCATOR",
@@ -173,13 +173,17 @@
 
     private async void Rotate(int result)
     {
-        int without_overlap = Math.Abs(result - AzimutService.Azimut);
-        int with_overlap = AzimutService.Get_WithOverlap(result);
-        if (with_overlap < without_overlap)
+        if (Data.AppConfig.MaxRotation > 360)
         {
-            bool answer = await  _confirmModal.ShowAsync("Overlap", "Utiliser l'overlap ? (" + with_overlap.ToString() + "°)");
-            result = answer ? result += 360 : result;
+            int without_overlap = Math.Abs(result - AzimutService.Azimut);
+            int with_overlap = AzimutService.Get_WithOverlap(result);
+            if (with_overlap < without_overlap && (with_overlap + 360) <= AppConfig.MaxRotation)
+            {
+                bool answer = await _confirmModal.ShowAsync("Overlap", "Utiliser l'overlap ? (" + (with_overlap + 360).ToString() + "°)");
+                result = answer ? result += 360 : result;
+            }
         }
+        
         _= AzimutService.RotateTo(result);
         Nav.NavigateTo("/map");
     }

@@ -77,7 +77,7 @@ namespace RoTorD.Services
                     _adcAzimut = adc;
                     
                     //conversion en azimut
-                    double d = (double)(adc - AppConfig.MinAdcRotate) / (AppConfig.MaxAdcRotate - AppConfig.MinAdcRotate) * (AppConfig.MaxRotation - AppConfig.MinRotation) + AppConfig.MinRotation;                    
+                    double d = (double)(adc - AppConfig.MinAdcRotate) / (AppConfig.MaxAdcRotate - AppConfig.MinAdcRotate) * (AppConfig.MaxRotation - AppConfig.MinRotation) + AppConfig.MinRotation;
                     _azimut = Math.Clamp((int)Math.Round(d), AppConfig.MinRotation, AppConfig.MaxRotation);
                     await _hub.Clients.All.SendAsync("AzimuService", cancellationToken: stoppingToken);
                 }
@@ -132,7 +132,7 @@ namespace RoTorD.Services
 
         public int Get_WithOverlap(int destination_azimut)
         {
-            if (AppConfig.MaxRotation > 360) //controle l'existance de l'overlap
+            if (AppConfig.MaxRotation > 360) 
             { 
                 if (destination_azimut >= 0 && destination_azimut < AppConfig.MaxRotation - 360) //dans la zone d'overlap
                 {
