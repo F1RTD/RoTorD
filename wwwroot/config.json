@@ -7,8 +7,8 @@
   "MinAdcRotate": 45,
   "MaxAdcRotate": 3600,
   "Locator": "jn27qh",
-  "QrzUser": "FRTD",
-  "QrzPassword": "sfdf",
+  "QrzUser": "",
+  "QrzPassword": "",
   "SerialPortName": "",
   "SerialBaudRate": 9600,
   "SerialParity": 0,
@@ -16,5 +16,5 @@
   "SerialStopBits": 1,
   "UseVirtualKeyboard": true,
   "ShowMouseCursor": true,
-  "Theme": "quake2"
+  "Theme": "ancien"
 }

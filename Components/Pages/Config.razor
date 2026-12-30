@@ -10,6 +10,10 @@
 
 <PageTitle>Config</PageTitle>
 
+<HeadContent>
+    <link rel="stylesheet" href="@_cssTheme" />
+</HeadContent>
+
 <style>
     body {
         cursor: @(showMouseCursor ? "default" : "none");
@@ -18,12 +22,14 @@
     body * {
         cursor: @(showMouseCursor ? "default" : "none") !important;
     }    
+
+    .rotord-card {
+        background-image: url('/themes/@Data.AppConfig.Theme/panel-texture.jpg'),none;
+    }
 </style>
 
 
-<HeadContent>
-    <link rel="stylesheet" href="@CssTheme" />
-</HeadContent>
+
 
 <div class="container-fluid mt-2">
 
@@ -43,8 +49,8 @@
     </div>
 
     <div class="col-12 col-md-auto">
-        <div class="card mb-1 rotord-card">
-            <div class="card-body d-flex align-items-center">
+        <div class="card mb-1  rotord-card">
+            <div class="card-body d-flex align-items-center ">
                 <div class="d-flex align-items-center gap-4 w-100">
                     <div class="d-flex flex-column justify-content-center">
                         <div class="fw-bold">IP System</div>              
@@ -230,7 +236,7 @@
     private bool showMouseCursor = Data.AppConfig.ShowMouseCursor;
     private List<string> themes = new List<string> ();
     private string theme = Data.AppConfig.Theme;
-    private string CssTheme = $"themes/{Data.AppConfig.Theme}/theme.css";
+    private string _cssTheme = $"themes/{Data.AppConfig.Theme}/theme.css";
 
     protected override void OnInitialized()
     {

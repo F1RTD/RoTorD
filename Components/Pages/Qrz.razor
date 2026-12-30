@@ -7,6 +7,11 @@
 @inject IAzimutService AzimutService
 <PageTitle>Qrz</PageTitle>
 
+
+<HeadContent>
+    <link rel="stylesheet" href="@_cssTheme" />
+</HeadContent>
+
 <style>
     body {
         cursor: @(showMouseCursor ? "default" : "none");
@@ -15,12 +20,14 @@
     body * {
         cursor: @(showMouseCursor ? "default" : "none") !important;
     }    
+
+    .rotord-card {
+        background-image: url('/themes/@Data.AppConfig.Theme/panel-texture.jpg'),none;
+    }
+
 </style>
 
 
-<HeadContent>
-    <link rel="stylesheet" href="@_cssTheme" />
-</HeadContent>
 
 <AlphaModal />
 <ConfirmModal @ref="_confirmModal"></ConfirmModal>

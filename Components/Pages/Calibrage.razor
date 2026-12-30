@@ -9,6 +9,10 @@
 
 <PageTitle>Calibrage</PageTitle>
 
+<HeadContent>
+    <link rel="stylesheet" href="@_cssTheme" />
+</HeadContent>
+
 <style>
     body {
         cursor: @(_showMouseCursor ? "default" : "none");
@@ -17,6 +21,9 @@
     body * {
         cursor: @(_showMouseCursor ? "default" : "none") !important;
     }    
+    .rotord-card {
+        background-image: url('/themes/@Data.AppConfig.Theme/panel-texture.jpg'),none;
+    }
 
     .clignote {
         animation: clignotement 0.5s infinite;
@@ -33,10 +40,6 @@
     }
 </style>
 
-
-<HeadContent>
-    <link rel="stylesheet" href="@_cssTheme" />
-</HeadContent>
 
 
 <div class="container-fluid mt-2">

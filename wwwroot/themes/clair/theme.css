@@ -2,7 +2,7 @@
 :root {
     --rotord-background-color: #ffffff;
     --rotord-panel-color: dimgrey;
-    --rotord-border: grey;
+    --rotord-panel-border: grey;
     --rotord-text: #000000;
     --rotord-panel-digit-color: #1e1d1d;
     --rotord-time-utc: #ff0000;

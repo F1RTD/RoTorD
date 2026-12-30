@@ -1,0 +1,20 @@
+/* RoTorD — Icom IC-7300 inspired */
+:root {
+ --rotord-background-color: #101820;
+ --rotord-panel-color: #19222b;
+ --rotord-panel-border: #617482;
+ --rotord-text: #edf6ff;
+ --rotord-panel-digit-color: #040c14;
+ --rotord-time-utc: #f0f5fa;
+ --rotord-time-locale: #b8d8ed;
+ --rotord-azimut: #f0f5fa;
+ --rotord-azimut-overlap: #ff5555;
+ --rotord-azimut-move: #ffb52b;
+ --rotord-azimut-destination: #00b9ef;
+ --rotord-azimut-unoverlap: #ffb52b;
+ --rotord-needle-color-start: #e7faff;
+ --rotord-needle-color-end: #00b9ef;
+ --rotord-needle-width: 4;
+ --rotord-needle-length-percent: 75;
+ --rotord-border-shadow: -3px -3px 6px rgba(0,0,0,.9), 2px 2px 4px rgba(0,185,239,.25), 0 0 0 2px rgba(43,65,82,.7);
+}

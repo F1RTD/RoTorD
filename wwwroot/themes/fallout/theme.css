@@ -1,0 +1,20 @@
+/* RoTorD — Fallout Pip-Boy / Vault-Tec */
+:root {
+ --rotord-background-color: #071309;
+ --rotord-panel-color: #1b2515;
+ --rotord-panel-border: #a98b48;
+ --rotord-text: #a6f79b;
+ --rotord-panel-digit-color: #031006;
+ --rotord-time-utc: #b4ff9b;
+ --rotord-time-locale: #74f76c;
+ --rotord-azimut: #83ff72;
+ --rotord-azimut-overlap: #ff695e;
+ --rotord-azimut-move: #d3ff77;
+ --rotord-azimut-destination: #b0ffda;
+ --rotord-azimut-unoverlap: #f4ff8a;
+ --rotord-needle-color-start: #baff9d;
+ --rotord-needle-color-end: #3dbe54;
+ --rotord-needle-width: 4;
+ --rotord-needle-length-percent: 75;
+ --rotord-border-shadow: -3px -3px 6px rgba(0,0,0,.9), 2px 2px 4px rgba(80,255,110,.25), 0 0 0 2px rgba(30,90,40,.7);
+}

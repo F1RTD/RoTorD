@@ -4,7 +4,8 @@ namespace RoTorD.Data
 {
     public class AppConfig
     {
-        private static readonly string FilePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "config.json");
+        //private static readonly string FilePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "config.json");
+        private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "config.json");
 
         public static bool TimeUtc { get; private set; }
         public static bool RotorSpeed { get; private set; }

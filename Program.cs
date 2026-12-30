@@ -44,7 +44,8 @@ namespace RoTorD
             }
 
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-            app.UseAntiforgery();          
+            app.UseAntiforgery();
+            app.UseStaticFiles();
             app.MapStaticAssets();
             app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
             app.MapHub<DataHub>("/datahub");    

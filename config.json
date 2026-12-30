@@ -1,0 +1,20 @@
+{
+  "TimeUtc": false,
+  "RotorSpeed": false,
+  "RotorAcceleration": false,
+  "MinRotation": 0,
+  "MaxRotation": 0,
+  "MinAdcRotate": 0,
+  "MaxAdcRotate": 0,
+  "Locator": "",
+  "QrzUser": "",
+  "QrzPassword": "",
+  "SerialPortName": "",
+  "SerialBaudRate": 9600,
+  "SerialParity": 0,
+  "SerialDataBits": 8,
+  "SerialStopBits": 1,
+  "UseVirtualKeyboard": false,
+  "ShowMouseCursor": false,
+  "Theme": "standard"
+}
