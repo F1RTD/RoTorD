@@ -3,10 +3,10 @@
   "RotorSpeed": false,
   "RotorAcceleration": false,
   "MinRotation": 0,
-  "MaxRotation": 0,
+  "MaxRotation": 450,
   "MinAdcRotate": 0,
-  "MaxAdcRotate": 0,
-  "Locator": "",
+  "MaxAdcRotate": 4096,
+  "Locator": "JN27qh",
   "QrzUser": "",
   "QrzPassword": "",
   "SerialPortName": "",
@@ -15,6 +15,6 @@
   "SerialDataBits": 8,
   "SerialStopBits": 1,
   "UseVirtualKeyboard": false,
-  "ShowMouseCursor": false,
-  "Theme": "standard"
+  "ShowMouseCursor": true,
+  "Theme": "fonce"
 }
